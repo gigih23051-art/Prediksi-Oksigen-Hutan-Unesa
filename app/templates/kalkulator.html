@@ -1,0 +1,51 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kalkulator Oksigen UNESA</title><style>
+:root{--paper:#eef3ec;--panel:#f9fcf8;--ink:#142419;--mu:#586b5e;--line:#ced9ce;--leaf:#1f6b4a;--o2:#0d788b;--bark:#8c5828;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--paper:#0b120e;--panel:#121b15;--ink:#e5efe7;--mu:#8ea193;--line:#243329;--leaf:#68c99b;--o2:#4ec5d8;--bark:#d69d5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Bahnschrift","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 60px}a{color:var(--leaf);font-weight:600;text-decoration:none}
+h1{font-size:26px;margin:10px 0 4px}h2{font-size:17px;margin:26px 0 10px}.mu{color:var(--mu)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.seg{display:flex;gap:4px;margin:18px 0;flex-wrap:wrap}.seg button{font:inherit;cursor:pointer;padding:9px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px}.seg button.on{background:var(--leaf);color:var(--paper);border-color:var(--leaf);font-weight:700}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>div{flex:1 1 150px}label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+input,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+button.b{font:inherit;cursor:pointer;background:var(--leaf);color:var(--paper);border:0;border-radius:6px;padding:9px 14px;font-weight:700}button.g{background:transparent;color:var(--leaf);border:1px solid var(--leaf)}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--mu);text-transform:uppercase}td.n,th.n{text-align:right}
+.big{font-size:34px;font-weight:800;color:var(--o2);line-height:1.1}.step{display:grid;grid-template-columns:34px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.step b.i{color:var(--leaf)}
+code{font:13px Consolas,monospace;background:var(--paper);padding:2px 6px;border-radius:4px;border:1px solid var(--line)}.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--bark);color:var(--bark);white-space:nowrap}.tag.ok{border-color:var(--leaf);color:var(--leaf)}
+.tw{overflow-x:auto}.note{border-left:3px solid var(--bark);padding:8px 14px;margin-top:14px;color:var(--mu);background:var(--panel)}
+</style></head><body><main>
+<a href="/">← Kembali ke dashboard</a><h1>Kalkulator Oksigen Pohon</h1><div class="mu">Oksigen bersih dari pertumbuhan biomassa, per pohon per tahun dan total per tahun.</div>
+<div class="seg" id="seg"><button class="on" data-m="1">Satu pohon</button><button data-m="2">Beberapa pohon</button><button data-m="3">Seluruh Hutan UNESA</button></div>
+<section id="m1" class="panel"><div class="row"><div><label for="s1">Spesies</label><select id="s1"></select></div><div><label for="d1">DBH (cm)</label><input id="d1" type="number" step="0.1" min="1"></div><div><label for="g1">Riap DBH (cm/tahun)</label><input id="g1" type="number" step="0.01" min="0"></div></div><div id="r1"></div></section>
+<section id="m2" class="panel" hidden><div class="tw"><table><thead><tr><th>Spesies</th><th class="n">DBH (cm)</th><th class="n">Jumlah pohon</th><th class="n">kg O₂/pohon/tahun</th><th class="n">Subtotal kg O₂/tahun</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p><button class="b g" onclick="addRow()">+ Tambah pohon</button> <span class="mu">Kosongkan DBH untuk memakai DBH tipikal spesies.</span></p><div id="r2"></div></section>
+<section id="m3" class="panel" hidden><div id="r3"></div></section>
+<h2>Rumus perhitungan</h2><div class="panel">
+<div class="step"><b class="i">1</b><div>Biomassa atas tanah (kg) <code>AGB = exp(−1,803 + 0,976 ln ρ + 2,673 ln D − 0,0299 (ln D)²)</code></div><span class="tag ok">Chave dkk. (2014), Glob. Change Biol. 20(10)</span></div>
+<div class="step"><b class="i">2</b><div>Pertumbuhan setahun <code>ΔAGB = AGB(D + ΔD) − AGB(D)</code></div><span class="tag">ΔD = riap diameter</span></div>
+<div class="step"><b class="i">3</b><div>Tambah akar <code>ΔB = ΔAGB × (1 + 0,24)</code></div><span class="tag ok">IPCC GPG LULUCF T3A.1.8, hutan lembab primer tropis</span></div>
+<div class="step"><b class="i">4</b><div>Karbon <code>ΔC = ΔB × 0,47</code></div><span class="tag ok">IPCC (2006) Vol.4 T4.3</span></div>
+<div class="step"><b class="i">5</b><div>Oksigen bersih <code>O₂ = ΔC × 32/12</code></div><span class="tag ok">Nowak dkk. (2007), Arbor. Urban For. 33(3)</span></div>
+<div class="step" style="border:0"><b class="i">6</b><div>Total <code>O₂ total = Σ (O₂ per pohon × jumlah pohon)</code></div><span class="tag">Jumlah dari survei UNESA</span></div>
+<p class="mu">ρ = berat jenis kayu (g/cm³) dari Global Wood Density Database (Zanne dkk. 2009; Fischer dkk. 2026 untuk v.2). D = diameter setinggi dada (DBH). Tabel parameter dan sumbernya ada di bawah.</p>
+<div class="note">Hasil adalah estimasi bersih (pertambahan biomassa), bukan produksi bruto fotosintesis. Label "estimasi" berarti belum ada data riap atau DBH khusus spesies itu. Ukur DBH di lapangan untuk hasil yang lebih akurat.</div></div>
+<h2>Parameter dan sumber per spesies</h2><div class="panel tw"><table id="par"></table></div></main>
+<script>
+const $=i=>document.getElementById(i),nf=(x,d=1)=>Number(x).toLocaleString("id-ID",{maximumFractionDigits:d});let SP=[];
+const agb=(d,r)=>{const l=Math.log(d);return Math.exp(-1.803+.976*Math.log(r)+2.673*l-.0299*l*l)};
+const calc=(s,d,g)=>{const a0=agb(d,s.rho_g_cm3),a1=agb(d+g,s.rho_g_cm3),da=a1-a0,db=da*1.24,dc=db*.47;return{a0,a1,da,db,dc,o2:dc*32/12}};
+const sp=k=>SP.find(s=>s.kode==k),opts=()=>SP.map(s=>`<option value="${s.kode}">${s.nama_lokal}</option>`).join("");
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x==b));[1,2,3].forEach(i=>$("m"+i).hidden=i!=b.dataset.m)});
+function one(){const s=sp($("s1").value),d=+$("d1").value,g=+$("g1").value;if(!(d>0)){$("r1").innerHTML="";return}const c=calc(s,d,g),st=(n,t,v)=>`<div class="step"><b class="i">${n}</b><div>${t}</div><b>${v}</b></div>`;
+ $("r1").innerHTML=`<h2>Hasil: ${s.nama_lokal} <i class="mu" style="font-weight:400">${s.nama_ilmiah}</i></h2><div class="big">${nf(c.o2)} kg O₂ per pohon per tahun</div>
+ <p class="mu">Di Hutan UNESA terdata ${s.jumlah_pohon_unesa} pohon jenis ini. Jika semuanya berukuran sama: <b>${nf(c.o2*s.jumlah_pohon_unesa,0)} kg O₂ per tahun</b>.</p>
+ ${st(1,`AGB(${nf(d,1)} cm) dengan ρ = ${s.rho_g_cm3}`,nf(c.a0,1)+" kg")}${st(2,`AGB(${nf(d+g,2)} cm), lalu ΔAGB = selisihnya`,nf(c.da,1)+" kg")}${st(3,"ΔB = ΔAGB × 1,24",nf(c.db,1)+" kg")}${st(4,"ΔC = ΔB × 0,47",nf(c.dc,1)+" kg C")}${st(5,"O₂ = ΔC × 32/12",nf(c.o2,1)+" kg O₂")}`}
+function fill1(){const s=sp($("s1").value);$("d1").value=s.dbh_tipikal_cm;$("g1").value=s.tambah_dbh_cm_th;one()}
+function addRow(k){const tr=document.createElement("tr");tr.innerHTML=`<td><select>${opts()}</select></td><td><input type="number" step="0.1" min="1" placeholder="tipikal"></td><td><input type="number" min="1" value="1"></td><td class="n">-</td><td class="n">-</td><td><button class="b g" title="Hapus">×</button></td>`;
+ tr.querySelectorAll("input,select").forEach(e=>e.oninput=multi);tr.querySelector("button").onclick=()=>{tr.remove();multi()};$("rows").appendChild(tr);multi()}
+function multi(){let tot=0,n=0;document.querySelectorAll("#rows tr").forEach(tr=>{const s=sp(tr.querySelector("select").value),i=tr.querySelectorAll("input"),d=+i[0].value||s.dbh_tipikal_cm,q=Math.max(1,+i[1].value||1),o=calc(s,d,s.tambah_dbh_cm_th).o2;tr.cells[3].textContent=nf(o);tr.cells[4].textContent=nf(o*q,0);tot+=o*q;n+=q});
+ $("r2").innerHTML=`<div class="big">${nf(tot,0)} kg O₂ per tahun</div><span class="mu">untuk ${n} pohon (rata-rata ${n?nf(tot/n):0} kg per pohon per tahun)</span>`}
+function all(){let tot=0,n=0;const rows=SP.map(s=>{const o=calc(s,s.dbh_tipikal_cm,s.tambah_dbh_cm_th).o2;tot+=o*s.jumlah_pohon_unesa;n+=s.jumlah_pohon_unesa;return`<tr><td>${s.nama_lokal}</td><td class="n">${s.jumlah_pohon_unesa}</td><td class="n">${nf(o)}</td><td class="n">${nf(o*s.jumlah_pohon_unesa,0)}</td></tr>`}).join("");
+ $("r3").innerHTML=`<div class="big">${nf(tot/1000,2)} ton O₂ per tahun</div><p class="mu">Total ${n} pohon dari ${SP.length} spesies terdata (${nf(tot,0)} kg). Memakai DBH tipikal tiap spesies, jadi hasil ini perkiraan sampai DBH lapangan diukur.</p><div class="tw"><table><tr><th>Spesies</th><th class="n">Pohon</th><th class="n">kg O₂/pohon/tahun</th><th class="n">Total kg O₂/tahun</th></tr>${rows}</table></div>`}
+fetch("/api/species").then(r=>r.json()).then(d=>{SP=d;$("s1").innerHTML=opts();$("s1").onchange=fill1;$("d1").oninput=$("g1").oninput=one;fill1();addRow();all();
+ $("par").innerHTML="<tr><th>Spesies</th><th class='n'>ρ</th><th>Sumber ρ</th><th class='n'>DBH</th><th>Sumber DBH</th><th class='n'>Riap</th><th>Sumber riap</th></tr>"+SP.map(s=>`<tr><td>${s.nama_lokal}</td><td class="n">${s.rho_g_cm3}</td><td><span class="tag ${s.rho_sumber.includes("spesies")?"ok":""}">${s.rho_sumber}</span></td><td class="n">${s.dbh_tipikal_cm}</td><td><span class="tag ${s.dbh_sumber=="survei UNESA"?"ok":""}">${s.dbh_sumber=="survei UNESA"?"survei UNESA":"estimasi"}</span></td><td class="n">${s.tambah_dbh_cm_th}</td><td><span class="tag ${s.riap_sumber.startsWith("Literatur")?"ok":""}">${s.riap_sumber}</span></td></tr>`).join("")});
+</script></body></html>

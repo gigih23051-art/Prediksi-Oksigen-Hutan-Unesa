@@ -1,0 +1,24 @@
+@"
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+data/images_raw/
+data/images_raw_buang/
+data/processed/images/
+data/uji_lapangan/
+data/processed/features_*.csv
+
+data/raw/
+
+models/*.pt
+models/*.joblib
+models/runs/
+
+.vscode/
+.env
+.DS_Store
+Thumbs.db
+"@ | Out-File -Encoding ascii .gitignore

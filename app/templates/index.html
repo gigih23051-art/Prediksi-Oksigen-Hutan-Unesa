@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistem Klasifikasi Jenis Pohon & Estimasi Oksigen - Hutan Unesa</title>
+<style>
+:root{
+  --paper:#eef3ec;
+  --panel:#f9fcf8;
+  --ink:#142419;
+  --mu:#586b5e;
+  --line:#ced9ce;
+  --leaf:#1f6b4a;
+  --leaf-2:#358f65;
+  --o2:#0d788b;
+  --bark:#8c5828;
+  --warn:#b8432e;
+  --glow:rgba(31,107,74,.14);
+  color-scheme:light dark
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --paper:#0b120e;
+    --panel:#121b15;
+    --ink:#e5efe7;
+    --mu:#8ea193;
+    --line:#243329;
+    --leaf:#68c99b;
+    --leaf-2:#8de0b8;
+    --o2:#4ec5d8;
+    --bark:#d69d5c;
+    --warn:#e87d68;
+    --glow:rgba(104,201,155,.14)
+  }
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 88% 8%, var(--glow), transparent 42%),
+    radial-gradient(circle at 12% 92%, color-mix(in srgb,var(--o2) 10%,transparent), transparent 45%),
+    var(--paper);
+  color:var(--ink);
+  font:15px/1.6 "Bahnschrift","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums
+}
+
+/* --- WELCOME / BERANDA --- */
+#welcome{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:32px clamp(18px,4vw,56px);
+  position:relative;
+  overflow:hidden
+}
+.hero-wrap{
+  max-width:1120px;
+  width:100%;
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:36px;
+  align-items:center;
+  position:relative;
+  z-index:2
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 14px;
+  border-radius:99px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--leaf);
+  box-shadow:0 4px 16px rgba(0,0,0,.04)
+}
+.badge i{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--leaf);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--leaf) 22%,transparent);
+  animation:pulse 2.2s infinite
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.25);opacity:.7}
+}
+.hero-title{
+  font-size:clamp(32px,5vw,54px);
+  line-height:1.08;
+  letter-spacing:-.025em;
+  margin:18px 0 14px;
+  font-weight:800
+}
+.hero-title span{
+  background:linear-gradient(125deg,var(--leaf),var(--o2));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent
+}
+.hero-desc{
+  color:var(--mu);
+  font-size:16px;
+  max-width:56ch;
+  margin:0 0 26px
+}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn-start{
+  all:unset;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 26px;
+  border-radius:10px;
+  background:linear-gradient(135deg,var(--leaf),var(--leaf-2));
+  color:#fff;
+  font-weight:700;
+  font-size:15.5px;
+  box-shadow:0 10px 24px color-mix(in srgb,var(--leaf) 30%,transparent);
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease
+}
+@media(prefers-color-scheme:dark){.btn-start{color:#09130d}}
+.btn-start:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 14px 30px color-mix(in srgb,var(--leaf) 38%,transparent)}
+.btn-start:active{transform:translateY(0)}
+.btn-ghost{
+  all:unset;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:13px 20px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--ink);
+  font-weight:600;
+  font-size:14.5px;
+  transition:border-color .2s,background .2s,transform .2s
+}
+.btn-ghost:hover{border-color:var(--leaf);background:var(--paper);transform:translateY(-1px)}
+
+.hero-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:24px;
+  box-shadow:0 20px 50px rgba(0,0,0,.06);
+  position:relative
+}
+.canopy-art{
+  height:175px;
+  border-radius:12px;
+  background:
+    radial-gradient(circle at 25% 30%, color-mix(in srgb,var(--leaf) 28%,transparent), transparent 55%),
+    radial-gradient(circle at 78% 70%, color-mix(in srgb,var(--o2) 24%,transparent), transparent 55%),
+    var(--paper);
+  border:1px solid var(--line);
+  display:grid;
+  place-items:center;
+  margin-bottom:18px;
+  overflow:hidden
+}
+.hero-mini-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px
+}
+.mini-box{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px 14px
+}
+.mini-box b{display:block;font-size:18px;color:var(--leaf)}
+.mini-box span{font-size:12px;color:var(--mu)}
+.feature-pills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:26px
+}
+.feature-pills span{
+  font-size:12.5px;
+  padding:5px 12px;
+  border-radius:99px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  color:var(--mu)
+}
+
+/* --- APP SHELL --- */
+#app{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+aside{
+  position:sticky;top:0;height:100vh;padding:26px 18px;
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:22px;
+  background:color-mix(in srgb,var(--panel) 92%,transparent);
+  backdrop-filter:blur(10px);
+  z-index:10
+}
+.brand b{display:block;font-size:19px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.brand span{color:var(--mu);font-size:11.5px;display:block;margin-top:6px;text-transform:uppercase;letter-spacing:.6px}
+.home-btn{
+  all:unset;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:12.5px;
+  font-weight:600;
+  transition:all .2s
+}
+.home-btn:hover{border-color:var(--leaf);color:var(--leaf)}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{
+  all:unset;cursor:pointer;padding:10px 14px;border-radius:8px;
+  border-left:3px solid transparent;white-space:nowrap;
+  font-weight:500;color:var(--mu);transition:all .18s ease
+}
+nav button:hover{background:var(--paper);color:var(--ink);transform:translateX(2px)}
+nav button:focus-visible{outline:2px solid var(--leaf)}
+nav button.on{background:var(--paper);border-left-color:var(--leaf);font-weight:700;color:var(--leaf)}
+.foot{margin-top:auto;font-size:12px;color:var(--mu);line-height:1.45;padding-top:12px;border-top:1px solid var(--line)}
+
+main{padding:28px clamp(16px,4vw,48px) 64px;max-width:1220px;width:100%}
+main section{animation:fadeUp .28s ease}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* --- BAND STATISTIK --- */
+#band{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-bottom:30px}
+#band div{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;transition:transform .2s,box-shadow .2s,border-color .2s;
+  position:relative;overflow:hidden
+}
+#band div::after{
+  content:"";position:absolute;inset:auto 0 0 0;height:3px;
+  background:linear-gradient(90deg,var(--leaf),var(--o2));
+  opacity:0;transition:opacity .2s
+}
+#band div:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.05);border-color:color-mix(in srgb,var(--leaf) 55%,var(--line))}
+#band div:hover::after{opacity:1}
+#band b{display:block;font-size:23px;font-weight:700;color:var(--leaf);margin-bottom:4px;line-height:1.15}
+#band span{color:var(--mu);font-size:12.5px;display:block;line-height:1.35}
+
+h2{font-size:20px;margin:0 0 16px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:15px;margin:28px 0 12px;font-weight:700}
+.mu{color:var(--mu)}
+.grid{display:grid;grid-template-columns:minmax(290px,390px) 1fr;gap:24px;align-items:start}
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:24px;box-shadow:0 4px 16px rgba(0,0,0,.03)
+}
+#dz{
+  display:grid;place-items:center;min-height:205px;
+  border:2px dashed var(--line);border-radius:10px;cursor:pointer;
+  text-align:center;padding:16px;color:var(--mu);overflow:hidden;
+  margin-bottom:16px;
+  transition:border-color .2s,background .2s,transform .2s;
+  background:color-mix(in srgb,var(--paper) 60%,transparent)
+}
+#dz:hover{border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 5%,transparent)}
+#dz.drag,#dz:focus-visible{background:color-mix(in srgb,var(--leaf) 11%,transparent);border-color:var(--leaf);outline:none;transform:scale(.995)}
+#dz img{max-width:100%;max-height:240px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+label.f{font-size:13px;font-weight:600;color:var(--mu);display:block;margin-bottom:6px}
+input,select{
+  font:inherit;color:inherit;background:var(--paper);
+  border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  width:100%;transition:border .2s,box-shadow .2s
+}
+input:focus,select:focus{border-color:var(--leaf);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf) 16%,transparent)}
+button.go{
+  font:inherit;cursor:pointer;background:linear-gradient(135deg,var(--leaf),var(--leaf-2));
+  color:#fff;border:0;border-radius:8px;padding:12px 16px;font-weight:700;
+  width:100%;margin-top:16px;transition:transform .18s,filter .18s,box-shadow .18s
+}
+@media(prefers-color-scheme:dark){button.go{color:#09130d}}
+button.go:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 6px 16px color-mix(in srgb,var(--leaf) 28%,transparent)}
+button.go.alt{background:transparent;color:var(--leaf);border:1px solid var(--leaf);box-shadow:none}
+button.go.alt:hover{background:color-mix(in srgb,var(--leaf) 10%,transparent)}
+details{margin-top:20px;font-size:14px;color:var(--mu);border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:36px 24px;color:var(--mu);text-align:center;background:var(--panel)}
+.err{border:1px solid var(--warn);border-radius:12px;padding:16px;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);font-weight:500}
+code{display:block;white-space:pre-wrap;margin-top:12px;padding:12px;background:var(--paper);border-radius:8px;color:var(--ink);font:13px Consolas,monospace;border:1px solid var(--line);text-align:left}
+.rh{display:flex;gap:20px;align-items:center}
+.ring{width:82px;flex:none}
+.rh h2{margin:0;font-size:26px;line-height:1.2;color:var(--ink)}
+.o2{margin:20px 0 8px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.o2 b{font-size:48px;line-height:1;color:var(--o2);font-weight:800;letter-spacing:-1.5px}
+.cand{display:grid;grid-template-columns:1fr 140px 58px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.cand:last-child{border-bottom:none}
+.cand em{font-style:normal;text-align:right;font-weight:700}
+.bar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;min-width:60px;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),var(--leaf-2));border-radius:99px;transition:width .45s ease}
+.bar.o i{background:linear-gradient(90deg,var(--o2),color-mix(in srgb,var(--o2) 70%,#7ee8fa))}
+.bar.w i{background:var(--warn)}
+
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.03)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:700;font-size:11.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;background:var(--paper)}
+th.s{cursor:pointer;user-select:none}th.s:hover{color:var(--ink)}th.on{color:var(--leaf)}
+td.n,th.s:not(:first-child){text-align:right}
+td.n{min-width:130px;font-weight:600}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:color-mix(in srgb,var(--leaf) 5%,transparent)}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid;font-weight:600;white-space:nowrap}
+.tag.sv{color:var(--leaf);border-color:color-mix(in srgb,var(--leaf) 55%,transparent);background:color-mix(in srgb,var(--leaf) 10%,transparent)}
+.tag.as{color:var(--bark);border-color:color-mix(in srgb,var(--bark) 55%,transparent);background:color-mix(in srgb,var(--bark) 10%,transparent)}
+.facts{display:flex;flex-wrap:wrap;gap:14px 32px;margin-bottom:16px;background:var(--panel);padding:18px 22px;border-radius:12px;border:1px solid var(--line)}
+.facts b{font-size:24px;color:var(--leaf);display:block;line-height:1.1}
+.drow{display:grid;grid-template-columns:180px 1fr 44px;gap:12px;align-items:center;padding:5px 0}
+.drow em{font-style:normal;text-align:right;font-weight:700}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px;margin-top:16px}
+figure{margin:0;background:var(--panel);padding:10px;border-radius:10px;border:1px solid var(--line);transition:transform .2s,box-shadow .2s}
+figure:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.06)}
+figure div{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
+figcaption{font-size:13px;margin-top:8px;font-weight:700;text-align:center;color:var(--ink)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;max-width:480px}
+.mc{border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.03)}
+.mc h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mu)}
+.big{font-size:40px;font-weight:800;color:var(--leaf);line-height:1}
+.big2{font-size:24px;font-weight:700;margin-top:8px;color:var(--ink)}
+.cv{width:100%;max-width:640px;margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.leg{font-size:13px;color:var(--mu);display:flex;gap:14px;align-items:center;margin-bottom:8px}
+.leg i{width:16px;height:4px;display:inline-block;border-radius:2px}
+.l1{background:var(--leaf)}.l2{background:var(--bark)}
+.hm{display:grid;gap:2px;background:var(--line);max-width:600px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.hm b{aspect-ratio:1;background:var(--panel)}
+
+@media(max-width:920px){
+  .hero-wrap{grid-template-columns:1fr}
+  #app{grid-template-columns:1fr}
+  aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-right:0;border-bottom:1px solid var(--line)}
+  nav{flex-direction:row;overflow-x:auto;width:100%}
+  .foot{display:none}
+  main{padding-top:20px}
+  .grid{grid-template-columns:1fr}
+  #band{grid-template-columns:repeat(2,1fr)}
+  .cand{grid-template-columns:1fr 80px 50px}
+  .drow{grid-template-columns:115px 1fr 42px}
+}
+</style>
+</head>
+<body>
+
+<!-- HALAMAN WELCOME / BERANDA -->
+<section id="welcome" aria-label="Selamat Datang">
+  <div class="hero-wrap">
+    <div>
+      <span class="badge"><i></i> Hutan Kampus UNESA • AI & Alometrik Ekologis</span>
+      <h1 class="hero-title">Prediksi Pohon &amp; <span>Estimasi Oksigen</span> Cerdas</h1>
+      <p class="hero-desc">
+        Identifikasi spesies pohon secara otomatis menggunakan model <strong>CNN EfficientNet-B0</strong>, dan prediksi oksigen tahunan berbasis diameter batang (DBH) dan populasi Hutan UNESA.
+      </p>
+      <div class="cta-row">
+        <button class="btn-start" id="btnMulai" onclick="enterApp()">
+          <span>Mulai Sistem</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button class="btn-ghost" onclick="enterApp(1)">
+          Lihat Estimasi O₂ per Spesies
+        </button>
+      </div>
+      <div class="feature-pills">
+        <span>Klasifikasi Foto Pohon</span>
+        <span>Kalkulasi Alometrik O₂</span>
+        <span>Arsitektur CNN EfficientNet-B0</span>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div class="canopy-art">
+        <svg width="240" height="145" viewBox="0 0 240 145" fill="none" aria-hidden="true">
+          <path d="M120 128V54M120 86L90 64M120 76L152 56M120 100L96 86" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+          <circle cx="88" cy="54" r="26" fill="var(--leaf)" fill-opacity=".22" stroke="var(--leaf)" stroke-width="2"/>
+          <circle cx="152" cy="48" r="30" fill="var(--o2)" fill-opacity=".2" stroke="var(--o2)" stroke-width="2"/>
+          <circle cx="120" cy="36" r="34" fill="var(--leaf)" fill-opacity=".32" stroke="var(--leaf)" stroke-width="2.2"/>
+          <path d="M40 128H200" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="hero-mini-grid">
+        <div class="mini-box">
+          <b id="wTotalPohon">971 Pohon</b>
+          <span>Populasi Hutan UNESA</span>
+        </div>
+        <div class="mini-box">
+          <b id="wTotalSpesies">Spesies</b>
+          <span>Kelas yang Diprediksi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APLIKASI UTAMA -->
+<div id="app" hidden>
+  <aside>
+    <div class="brand">
+      <b>Sistem Klasifikasi Pohon<br>&amp; Estimasi Oksigen</b>
+      <span>Hutan Kampus UNESA</span>
+    </div>
+    <button class="home-btn" onclick="goWelcome()">← Beranda Welcome</button>
+    <nav id="nav"></nav>
+    <p class="foot">Estimasi serapan Oksigen bersih berdasarkan pertumbuhan biomassa pohon (Alometrik).</p>
+  </aside>
+
+  <main>
+    <div id="band"></div>
+
+    <section>
+      <div class="grid">
+        <div class="panel">
+          <h2>Identifikasi Pohon</h2>
+          <label id="dz" tabindex="0">
+            <input type="file" id="f" accept="image/*" hidden>
+            <img id="prev" alt="Pratinjau foto" hidden>
+            <span id="dzt">Tarik foto ke sini atau klik untuk memilih</span>
+          </label>
+          <label class="f" for="dbh">Diameter batang (DBH, cm) — Opsional</label>
+          <input id="dbh" type="number" step="0.1" min="1" placeholder="Kosongkan untuk nilai default">
+          <button class="go" onclick="pred()">Prediksi Spesies</button>
+          <details>
+            <summary>Hitung manual tanpa model</summary>
+            <select id="man" style="margin-top:12px"></select>
+            <button class="go alt" onclick="pred(1)">Pilih &amp; Hitung Oksigen</button>
+          </details>
+        </div>
+
+        <div id="res">
+          <div class="empty">Hasil klasifikasi dan estimasi oksigen akan muncul di sini. Unggah foto lalu klik Prediksi Spesies.</div>
+        </div>
+      </div>
+    </section>
+
+    <section hidden>
+      <h2>Estimasi Oksigen per Spesies</h2>
+      <div class="tw"><table id="sp"></table></div>
+      <p class="mu" style="margin-top:16px">Nilai O₂ dihitung berdasarkan berat jenis kayu, DBH tipikal, dan pertambahan diameter per tahun. Klik judul kolom untuk mengurutkan data.</p>
+    </section>
+
+    <section hidden>
+      <h2>Dataset Latih</h2>
+      <div id="ds"></div>
+    </section>
+
+    <section hidden>
+      <h2>Evaluasi Model</h2>
+      <div id="md"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $=i=>document.getElementById(i),nf=(x,d=1)=>Number(x).toLocaleString("id-ID",{maximumFractionDigits:d}),pc=x=>nf(x*100)+"%";
+const TABS=["Prediksi","Spesies & O₂","Dataset","Model"],MODEL_LABEL="CNN EfficientNet-B0";
+let SP=[],D={},sk="o2_total_kg_th",sd=-1;
+const nm=k=>(SP.find(s=>s.kode==k)||{}).nama_lokal||k;
+const empty=(t,c)=>`<div class="empty">${t}${c?`<code>${c}</code>`:""}</div>`;
+const bar=(v,m,c="")=>`<span class="bar ${c}"><i style="width:${Math.max(1,100*v/m)}%"></i></span>`;
+
+function enterApp(tabIndex=0){
+  $("welcome").hidden=true;
+  $("app").hidden=false;
+  show(tabIndex);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function goWelcome(){
+  $("app").hidden=true;
+  $("welcome").hidden=false;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("nav").innerHTML=TABS.map((t,i)=>`<button data-i="${i}" class="${i?"":"on"}">${t}</button>`).join("");
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)};
+function show(n){document.querySelectorAll("main section").forEach((s,i)=>s.hidden=i!=n);document.querySelectorAll("#nav button").forEach((b,i)=>b.classList.toggle("on",i==n))}
+
+const dz=$("dz");function setF(){const f=$("f").files[0];if(!f)return;$("prev").src=URL.createObjectURL(f);$("prev").hidden=false;$("dzt").hidden=true}
+$("f").onchange=setF;dz.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();$("f").click()}};
+["dragenter","dragover"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add("drag")}));
+["dragleave","drop"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove("drag")}));
+dz.addEventListener("drop",e=>{$("f").files=e.dataTransfer.files;setF()});
+const ring=p=>`<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--leaf)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${163.4*p} 163.4" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" font-size="14" font-weight="bold" fill="var(--ink)">${Math.round(p*100)}%</text></svg>`;
+
+async function pred(manual){
+  const fd=new FormData();
+  fd.append("engine","cnn");
+  if($("dbh").value)fd.append("dbh",$("dbh").value);
+  if(manual)fd.append("manual",$("man").value);
+  else{
+    const f=$("f").files[0];
+    if(!f){$("res").innerHTML=empty("Pilih foto terlebih dahulu.");return}
+    fd.append("image",f);
+  }
+  $("res").innerHTML=empty("Memproses gambar…");
+  try{
+    const r=await fetch("/api/predict",{method:"POST",body:fd}),j=await r.json();
+    j.error?$("res").innerHTML=`<div class="err">${j.error}</div>`:showRes(j,manual);
+  }catch(e){
+    $("res").innerHTML=`<div class="err">Server tidak merespons. Pastikan python app/app.py berjalan.</div>`;
+  }
+}
+
+function showRes(j,manual){
+  const t=j.top[0],own=$("dbh").value;
+  $("res").innerHTML=`<div class="panel" style="border-top:4px solid var(--leaf)"><div class="rh">${manual?"":ring(t.prob)}<div><div class="mu" style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">${manual?"Dipilih manual":MODEL_LABEL}</div><h2>${t.nama_lokal}</h2><i class="mu">${t.nama_ilmiah}</i></div></div>
+  <div class="o2"><b>${nf(t.o2_kg_per_pohon_th)}</b><span style="font-weight:500">kg O₂ / pohon / tahun</span></div>
+  <p style="background:var(--paper);padding:12px;border-radius:8px;border:1px solid var(--line);margin-top:16px">
+    Dihitung dengan DBH <b>${nf(t.dbh_dipakai_cm)} cm</b> (${own?"input manual":t.dbh_sumber}).<br>
+    Populasi di Hutan UNESA: <b>${t.jumlah_pohon_unesa} pohon</b>.<br>
+    Estimasi total: <b>${nf(t.o2_total_unesa_kg_th,0)} kg O₂ / tahun</b>.
+  </p>
+  ${manual?"":`<h3>Kandidat Prediksi Lain</h3>`+j.top.map(x=>`<div class="cand"><span>${x.nama_lokal}</span>${bar(x.prob,1)}<em>${pc(x.prob)}</em></div>`).join("")}</div>`;
+}
+
+function drawBand(){
+  const totalPohonUNESA = 971;
+  const totalPohonDataset = SP.reduce((a,s)=>a+s.jumlah_pohon_unesa,0);
+  const totalO2Dataset = SP.reduce((a,s)=>a+s.o2_total_kg_th,0);
+  const avgO2 = totalPohonDataset ? (totalO2Dataset / totalPohonDataset) : 0;
+  const tot = avgO2 * totalPohonUNESA;
+
+  $("wTotalPohon").textContent = nf(totalPohonUNESA,0)+" Pohon";
+  $("wTotalSpesies").textContent = SP.length+" Spesies";
+
+  const m=D.metrics;
+
+  $("band").innerHTML=[
+    [nf(totalPohonUNESA,0)+" Pohon", "Total keseluruhan di Hutan Unesa"],
+    [nf(totalPohonDataset,0)+" Pohon", "Terdata dalam "+SP.length+" Spesies dataset"],
+    [SP.length+" Spesies", "Kelas teridentifikasi model"],
+    [m?pc(m.test_acc):"-", "Akurasi Uji CNN"],
+    [nf(tot/1000,2)+" Ton", "Estimasi O₂ dari 971 pohon"]
+  ].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("");
+}
+
+function drawSp(){const m=Math.max(...SP.map(s=>s.o2_total_kg_th),1),rows=[...SP].sort((a,b)=>sd*(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0));
+ const th=(k,t)=>`<th data-k="${k}" class="s${sk==k?" on":""}">${t}${sk==k?(sd<0?" ↓":" ↑"):""}</th>`;
+ $("sp").innerHTML=`<tr>${th("nama_lokal","Spesies")}${th("o2_kg_per_pohon_th","kg O₂ / Pohon")}${th("jumlah_pohon_unesa","Jumlah Pohon")}${th("o2_total_kg_th","Total kg O₂ / Tahun")}<th>DBH Sumber</th></tr>`+
+ rows.map(s=>`<tr><td><b>${s.nama_lokal}</b><br><i class="mu" style="font-size:12px">${s.nama_ilmiah}</i></td><td class="n">${nf(s.o2_kg_per_pohon_th)}</td><td class="n">${s.jumlah_pohon_unesa}</td><td class="n">${nf(s.o2_total_kg_th,0)}${bar(s.o2_total_kg_th,m,"o")}</td><td><span class="tag ${s.dbh_sumber=="survei UNESA"?"sv":"as"}">${s.dbh_sumber=="survei UNESA"?"Survei":"Asumsi"}</span></td></tr>`).join("")}
+$("sp").onclick=e=>{const h=e.target.closest("th[data-k]");if(!h)return;const k=h.dataset.k;sd=k==sk?-sd:(k=="nama_lokal"?1:-1);sk=k;drawSp()};
+
+function drawDs(){const st=D.stats;if(!st){$("ds").innerHTML=empty("Dataset belum dibuat. Jalankan dua perintah ini berurutan:","python scripts/01_download_images.py --per-class 100\npython scripts/02_preprocess.py");return}
+ const pk=Object.entries(st.per_kelas).sort((a,b)=>b[1]-a[1]),mx=(pk[0]&&pk[0][1])||1;
+ $("ds").innerHTML=`<div class="facts"><div><b>${nf(st.total,0)}</b> <span class="mu">Total Gambar</span></div>${Object.entries(st.per_split).map(([k,v])=>`<div><b>${v}</b> <span class="mu">${k}</span></div>`).join("")}${Object.entries(st.per_asal).map(([k,v])=>`<div><b>${v}</b> <span class="mu">foto ${k}</span></div>`).join("")}</div>
+ <p class="mu">Dibuang saat preprocessing: ${Object.entries(st.ditolak).map(([k,v])=>`${k} ${v}`).join(", ")}.</p>
+ <h3>Distribusi Gambar per Spesies</h3>${pk.map(([k,v])=>`<div class="drow"><span>${nm(k)}</span>${bar(v,mx)}<em>${v}</em></div>`).join("")}
+ <h3>Contoh Gambar Latih</h3><div class="gal">${Object.entries(D.sample||{}).map(([k,v])=>`<figure><div>${v.map(f=>`<img loading="lazy" src="/img/${k}/${f}" alt="${nm(k)}">`).join("")}</div><figcaption>${nm(k)}</figcaption></figure>`).join("")}</div>`}
+
+function curve(h){const W=560,H=190,p=30,n=h.length,x=i=>p+(W-2*p)*(n>1?i/(n-1):.5),y=v=>H-p-(H-2*p)*v,P=k=>h.map((r,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(r[k]).toFixed(1)).join(""),f=h.findIndex(r=>r.fase==2);
+ return `<svg class="cv" viewBox="0 0 ${W} ${H}"><g stroke="var(--line)" fill="var(--mu)" font-size="10">${[0,.5,1].map(v=>`<line x1="${p}" x2="${W-p}" y1="${y(v)}" y2="${y(v)}"/><text x="2" y="${y(v)+3}" stroke="none">${v*100}%</text>`).join("")}</g>${f>0?`<line x1="${x(f)}" x2="${x(f)}" y1="${p-8}" y2="${H-p}" stroke="var(--mu)" stroke-dasharray="3 3"/><text x="${x(f)+4}" y="${p}" font-size="10" fill="var(--mu)">fase 2</text>`:""}<path d="${P("train_acc")}" fill="none" stroke="var(--bark)" stroke-width="2"/><path d="${P("val_acc")}" fill="none" stroke="var(--leaf)" stroke-width="2.5"/></svg>`}
+
+function drawMd(){
+  const m=D.metrics;
+  if(!m){
+    $("md").innerHTML=empty("Belum ada model terlatih.","python scripts/03_train.py");
+    return;
+  }
+  let o=`<div class="cmp"><div class="mc"><h3>CNN EfficientNet-B0</h3><div class="big">${pc(m.test_acc)}</div><span class="mu" style="font-size:13px">Akurasi Uji</span><div class="big2">${pc(m.macro_f1)}</div><span class="mu" style="font-size:13px">F1 Makro</span><p class="mu" style="margin-top:12px;font-size:13px">Arsitektur Fine-tuning 2 fase</p></div></div>`;
+  if(D.history&&D.history.length)o+=`<h3>Kurva Pembelajaran CNN</h3><div class="leg"><i class="l1"></i>Validasi<i class="l2"></i>Latih</div>`+curve(D.history);
+  const cl=m.classes.map(c=>[c,m.report[c]["f1-score"]]).sort((a,b)=>a[1]-b[1]);
+  o+=`<h3>F1-Score per Spesies (CNN), Terlemah di Atas</h3>`+cl.map(([c,v])=>`<div class="drow"><span>${nm(c)}</span>${bar(v,1,v<.5?"w":"")}<em>${nf(v,2)}</em></div>`).join("");
+  const cf=m.confusion,n=cf.length;
+  o+=`<h3>Confusion Matrix (Baris: Aktual, Kolom: Prediksi)</h3><div class="hm" style="grid-template-columns:repeat(${n},1fr)">${cf.map((row,i)=>{const s=row.reduce((a,b)=>a+b,0)||1;return row.map((v,j)=>`<b style="background:${v?`color-mix(in srgb,var(--${i==j?"leaf":"warn"}) ${Math.round(100*v/s)}%,var(--panel))`:"var(--panel)"}" title="${nm(m.classes[i])} → ${nm(m.classes[j])}: ${v}"></b>`).join("")}).join("")}</div>`;
+  $("md").innerHTML=o;
+}
+
+(async()=>{[SP,D]=await Promise.all([fetch("/api/species").then(r=>r.json()),fetch("/api/dataset").then(r=>r.json())]);
+ $("man").innerHTML=SP.map(s=>`<option value="${s.kode}">${s.nama_lokal}</option>`).join("");drawBand();drawSp();drawDs();drawMd()})();
+</script>
+</body>
+</html>

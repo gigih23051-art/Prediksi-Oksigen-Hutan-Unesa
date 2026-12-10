@@ -1,0 +1,3 @@
+model,akurasi_uji,f1_makro
+CNN EfficientNet-B0 (fine-tuning),0.7148,0.7161
+Hibrida: EfficientNet-B0 (imagenet) + Random Forest,0.5086,0.5087

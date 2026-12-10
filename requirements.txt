@@ -1,0 +1,9 @@
+pandas
+openpyxl
+numpy
+pillow
+requests
+scikit-learn
+flask
+torch
+torchvision

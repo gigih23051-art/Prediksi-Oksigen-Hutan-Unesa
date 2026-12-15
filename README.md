@@ -1,97 +1,51 @@
 # Sistem Prediksi Produksi Oksigen Tahunan Pohon Hutan UNESA
 
 Proyek mata kuliah **Artificial Intelligence & Big Data** (S1 Teknik Elektro, Universitas Negeri Surabaya).
-Sistem mengenali **spesies pohon dari foto** memakai deep learning (CNN EfficientNet-B0), lalu menghitung
-**oksigen bersih per pohon per tahun** dengan rumus alometrik dan mengalikannya dengan jumlah pohon di Hutan UNESA.
+Sistem mengenali **25 spesies pohon dari foto** memakai deep learning (**CNN EfficientNet-B2 + Test-Time Augmentation**), lalu menghitung
+**oksigen bersih per pohon per tahun** dengan persamaan alometrik dan mengalikannya dengan populasi pohon di Hutan UNESA.
 
 > Tambahkan tangkapan layar dashboard di `docs/dashboard.png` lalu tampilkan di sini:
 > `![Dashboard](docs/dashboard.png)`
 
-## Fitur
-- Prediksi spesies dari satu atau beberapa foto satu pohon (hasil dirata-ratakan), menampilkan 3 tebakan teratas.
-- Kalkulator oksigen: satu pohon, beberapa pohon, atau seluruh Hutan UNESA, dengan rumus ditampilkan langkah demi langkah.
-- Dashboard dataset (statistik, sebaran per spesies, contoh gambar) dan model (akurasi, F1 per spesies, confusion matrix).
-- Pipeline data lengkap: unduh foto, preprocessing, pelatihan, evaluasi, dan uji foto lapangan.
+## Fitur Utama
+- **Identifikasi Spesies Berbasis Foto:** Prediksi spesies dari unggahan foto pohon menggunakan **EfficientNet-B2** (resolusi input 260×260 piksel) dengan *Test-Time Augmentation* (TTA horizontal flip), menampilkan 3 kandidat spesies teratas beserta tingkat keyakinannya.
+- **Kalkulator Oksigen Alometrik:** Menghitung estimasi pertumbuhan biomassa dan produksi oksigen bersih ($O_2$) per tahun untuk satu pohon (dengan DBH kustom maupun tipikal), per spesies, maupun keseluruhan 971 pohon di Hutan UNESA beserta rincian rumus langkah demi langkah.
+- **Dashboard Analitik Interaktif:** Menampilkan statistik total pohon (971 pohon dari 25 spesies terpilih), distribusi citra per spesies, galeri sampel latih, serta evaluasi model (akurasi uji, F1-score per spesies, kurva pembelajaran, dan *confusion matrix*).
+- **Pipeline Data End-to-End:** Mencakup pembangunan tabel parameter spesies dari data survei Excel, pengunduhan citra multi-sumber (iNaturalist API + fallback otomatis GBIF API), prapemrosesan dengan penyaringan blur dan deduplikasi *perceptual hash* (`aHash`), pelatihan dua fase ramah CPU, serta pengujian batch foto lapangan.
 
-## Hasil
-| Model | Data | Akurasi uji | F1 makro |
+## Hasil Evaluasi Model
+| Model & Arsitektur | Konfigurasi Data & Pelatihan | Akurasi Uji | F1 Makro |
 |---|---|---|---|
-| CNN EfficientNet-B0 (fine-tuning) | 250 foto/kelas | 64,9% | 65,1% |
-| CNN EfficientNet-B0 (fine-tuning) | 500 foto/kelas (11.564 gambar bersih) | 71,5% | 71,2% |
-| Hibrida CNN + Random Forest | 250 foto/kelas | 48,9% | 48,1% |
+| CNN EfficientNet-B0 (baseline awal) | 250 foto/kelas, resolusi 224×224 | 64,90% | 65,10% |
+| CNN EfficientNet-B0 (fine-tuning) | 500 foto/kelas (11.564 gambar bersih, 224×224) | 71,50% | 71,20% |
+| **CNN EfficientNet-B2 (260×260 + TTA)** | **1 foto/observasi (iNat + GBIF) + WeightedRandomSampler + TrivialAugmentWide** | **77,17%** | **77,06%** |
 
-Pembagian data per spesies: 70% latih (8.094), 15% validasi (1.735), 15% uji (1.735). Foto berasal dari iNaturalist,
-bukan dari kampus, sehingga akurasi pada foto lapangan UNESA dapat berbeda.
+**Detail Arsitektur & Pelatihan (`scripts/03_train.py`):**
+- **Penanganan Ketimpangan Kelas:** Menggunakan `WeightedRandomSampler` untuk menyeimbangkan kelas dengan jumlah sampel terbatas (seperti *S07 Tabebuia roseoalba*) terhadap kelas mayoritas.
+- **Augmentasi Data Latih:** `RandomResizedCrop(260, scale=(0.55, 1.0))`, `RandomHorizontalFlip(p=0.5)`, `TrivialAugmentWide()`, dan `RandomErasing(p=0.25)` dengan `CrossEntropyLoss(label_smoothing=0.1)`.
+- **Strategi Pelatihan 2 Fase (CPU-Friendly `--bs 8`):**
+  - *Fase 1 (5 epoch):* Melatih *classifier head* (`Dropout 0.45` + `Linear`) dengan `AdamW` (`lr=1e-3`).
+  - *Fase 2 (20 epoch):* Membuka 3 blok fitur terakhir (`features[-3:]`) dengan `AdamW` (`lr=8e-5` pada fitur, `lr=3e-4` pada *classifier*) dan penjadwal *CosineAnnealingLR* (`val_acc` puncak mencapai **77,9%**).
+- **Pembagian Data:** 70% latih, 15% validasi, 15% uji secara *stratified* dengan batasan **1 foto per observasi** untuk mencegah *data leakage*.
 
-## Struktur proyek
-```
-app/                 website Flask (app.py) dan templates (index.html, kalkulator.html)
+## Struktur Proyek
+```text
+app/
+  app.py                 Server web Flask (endpoint /api/species, /api/dataset, /api/predict)
+  templates/
+    index.html           Halaman beranda, klasifikasi foto, tabel spesies, dataset, & evaluasi model
+    kalkulator.html      Halaman kalkulator oksigen interaktif langkah demi langkah
 scripts/
-  00_build_tables.py     Excel survei -> tabel spesies dan parameter oksigen
-  01_download_images.py  unduh foto dari iNaturalist (research grade, lisensi terbuka)
-  02a_classify_parts.py  (opsional) pilah foto per bagian tumbuhan dengan CLIP
-  02_preprocess.py       bersihkan, resize 224x224, bagi 70/15/15
-  03_train.py            latih EfficientNet-B0 (hyperparameter lewat argumen)
-  04_test_folder.py      uji dengan foto lapangan
-  05_hybrid_rf.py        (opsional) pembanding CNN + Random Forest
-data/                data mentah, hasil olahan, dan atribusi foto
-models/              model terlatih dan metrik
-```
-
-## Instalasi
-Butuh Python 3.10 atau lebih baru.
-```
-git clone https://github.com/<username>/<nama-repo>.git
-cd <nama-repo>
-python -m venv venv
-venv\Scripts\activate          # Windows (Mac/Linux: source venv/bin/activate)
-pip install -r requirements.txt
-```
-
-## Cara menjalankan
-```
-python scripts/00_build_tables.py
-python scripts/01_download_images.py --per-class 500
-python scripts/02_preprocess.py
-python scripts/03_train.py
-python app/app.py
-```
-Buka `http://127.0.0.1:5000`. Kalkulator oksigen ada di `/kalkulator`.
-Pelatihan di CPU lambat, jadi disarankan memakai GPU (misalnya Google Colab).
-Contoh mengatur hyperparameter dan mencatat percobaan: `python scripts/03_train.py --lr2 1e-4 --name percobaan1`
-(hasil tersimpan di `models/runs/percobaan1/` dan `models/eksperimen.csv`).
-
-## Data dan lisensi foto
-- Daftar pohon: survei pemetaan Hutan UNESA.
-- Foto: [iNaturalist](https://www.inaturalist.org) lewat API resmi, hanya pengamatan *research grade* berlisensi Creative Commons.
-  Pemilik dan lisensi tiap foto dicatat di `data/processed/attribution.csv`. **Foto tidak disertakan di repositori ini**;
-  jalankan `01_download_images.py` untuk mengunduhnya sendiri dan patuhi lisensi tiap foto (sebagian berlisensi NC).
-
-## Perhitungan oksigen
-Oksigen bersih dari pertumbuhan biomassa tahunan:
-1. `AGB = exp(-1,803 + 0,976 ln ρ + 2,673 ln D - 0,0299 (ln D)²)` (Chave dkk., 2014)
-2. `ΔAGB = AGB(D + ΔD) - AGB(D)`
-3. `ΔB = ΔAGB × 1,24` (rasio akar 0,24, IPCC GPG LULUCF)
-4. `ΔC = ΔB × 0,47` (IPCC 2006)
-5. `O₂ = ΔC × 32/12` (Nowak dkk., 2007)
-
-ρ = berat jenis kayu (Global Wood Density Database), D = DBH (cm), ΔD = riap diameter per tahun.
-Sumber lengkap per parameter ada di `scripts/00_build_tables.py`, `data/processed/species_selected.csv`, dan halaman kalkulator.
-
-## Keterbatasan
-- Akurasi top-1 sekitar 71%; foto dalam satu kelas beragam (pohon, daun, bunga) dan ada overfitting (akurasi latih jauh di atas validasi).
-- Riap diameter dan DBH tipikal sebagian besar spesies masih estimasi, belum bersumber khusus spesies.
-- Hasil oksigen adalah estimasi **bersih** dari pertumbuhan biomassa, bukan produksi bruto fotosintesis.
-- Persamaan alometrik standar dapat melebihkan biomassa pohon kota.
-
-## Rujukan utama
-- Nowak, D.J., Hoehn, R., & Crane, D.E. (2007). Oxygen production by urban trees in the United States. *Arboriculture & Urban Forestry*, 33(3), 220-226.
-- Chave, J., dkk. (2014). Improved allometric models to estimate the aboveground biomass of tropical trees. *Global Change Biology*, 20(10), 3177-3190.
-- IPCC (2006). *2006 IPCC Guidelines for National Greenhouse Gas Inventories*, Vol. 4.
-- Tan, M., & Le, Q. (2019). EfficientNet: Rethinking model scaling for convolutional neural networks. *ICML*.
-
-## Penulis
-Gigih, S1 Teknik Elektro, Universitas Negeri Surabaya.
-
-## Lisensi
-Tentukan lisensi kode (misalnya MIT) dan tambahkan berkas `LICENSE`.
+  00_build_tables.py     Konversi data survei Excel -> species_master.csv & species_selected.csv
+  01_download_images.py  Unduh foto terbuka dari iNaturalist API + fallback otomatis GBIF API
+  02_preprocess.py       Filter kualitas (blur & ukuran), deduplikasi aHash, resize, split 70/15/15
+  03_train.py            Pelatihan EfficientNet-B2 dua fase + evaluasi TTA -> models/model.pt
+  04_test_folder.py      Evaluasi batch pada folder foto lapangan baru -> models/hasil_uji_lapangan.csv
+data/
+  raw/                   Data survei mentah Pemetaan_Pohon_Hutan_Unesa.xlsx
+  processed/             Tabel spesies olahan, atribusi lisensi, manifest, & statistik dataset
+models/
+  model.pt               Bobot model terlatih EfficientNet-B2
+  class_names.json       Daftar urutan 25 kode spesies (S01–S25)
+  metrics.json           Metrik akurasi uji, F1-score per kelas, & confusion matrix
+  history.json           Riwayat loss dan akurasi per epoch

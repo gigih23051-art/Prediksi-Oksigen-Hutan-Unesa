@@ -2,6 +2,7 @@
 import io
 import json
 import math
+import random
 from pathlib import Path
 
 import pandas as pd
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / "data/processed"
 M = ROOT / "models"
 IMG_SIZE = 260
+ALLOWED_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 app = Flask(__name__)
 _net = {}
@@ -32,6 +34,21 @@ def o2(d, rho, dd):
 
 def jload(p, default=None):
     return json.load(open(p, encoding="utf-8")) if Path(p).exists() else default
+
+
+def get_random_samples(kode, k=4):
+    """Ambil k nama file acak langsung dari folder train/<kode>."""
+    folder = P / "images/train" / kode
+    if not folder.exists():
+        return []
+    files = [
+        f.name for f in folder.iterdir()
+        if f.is_file() and f.suffix.lower() in ALLOWED_EXTS
+    ]
+    if len(files) <= k:
+        random.shuffle(files)
+        return files
+    return random.sample(files, k)
 
 
 def model():
@@ -96,15 +113,15 @@ def species():
 
 @app.route("/api/dataset")
 def dataset():
-    mf = P / "manifest.csv"
     sample = {}
-    if mf.exists():
-        df = pd.read_csv(mf)
-        for k, g in df[df.split == "train"].groupby("kode"):
-            sample[k] = g.file.head(4).str.replace(r"\.\w+$", ".jpg", regex=True).tolist()
+    train_dir = P / "images/train"
+    if train_dir.exists():
+        for folder in train_dir.iterdir():
+            if folder.is_dir():
+                sample[folder.name] = get_random_samples(folder.name, k=4)
     master_path = P / "species_master.csv"
     total_master = int(pd.read_csv(master_path).jumlah.sum()) if master_path.exists() else 0
-    return jsonify(
+    resp = jsonify(
         stats=jload(P / "dataset_stats.json"),
         sample=sample,
         metrics=jload(M / "metrics.json"),
@@ -112,11 +129,15 @@ def dataset():
         history=jload(M / "history.json"),
         total_master=total_master,
     )
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 @app.route("/img/<kode>/<f>")
 def img(kode, f):
-    return send_from_directory(P / "images/train" / kode, f)
+    resp = send_from_directory(P / "images/train" / kode, f)
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 @app.route("/api/predict", methods=["POST"])
@@ -129,7 +150,8 @@ def predict():
         kode = request.form["manual"]
         row = sp.loc[kode].copy()
         row["kode"] = kode
-        return jsonify(top=[dict(result(row, dbh, riap), prob=1.0)])
+        item = dict(result(row, dbh, riap), prob=1.0, samples=get_random_samples(kode, k=3))
+        return jsonify(top=[item])
 
     m = model()
     if m is None:
@@ -152,7 +174,7 @@ def predict():
     for k, p in pairs:
         row = sp.loc[k].copy()
         row["kode"] = k
-        out.append(dict(result(row, dbh, riap), prob=round(p, 4)))
+        out.append(dict(result(row, dbh, riap), prob=round(p, 4), samples=get_random_samples(k, k=3)))
     return jsonify(top=out)
 
 

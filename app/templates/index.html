@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sistem Klasifikasi Jenis Pohon & Estimasi Oksigen - Hutan Unesa</title>
+<title>Sistem Prediksi Jenis Pohon & Estimasi Oksigen - Hutan Unesa</title>
 <style>
 :root{
   --paper:#eef3ec;
@@ -668,7 +668,7 @@ figure.gcard figcaption{font-size:14.5px;margin-top:10px;font-weight:700;text-al
       <span class="badge"><i></i> Hutan Kampus UNESA • Edukasi &amp; Survei Pohon</span>
       <h1 class="hero-title">Kenali Pohon &amp; <span>Estimasi Oksigen</span> Cerdas</h1>
       <p class="hero-desc">
-        Panduan interaktif bagi masyarakat umum dan tim survei untuk mengenali 25 jenis pohon lengkap dengan contoh foto, mengidentifikasi spesies lewat model <strong>CNN EfficientNet-B2 (TTA)</strong>, serta mengetahui pohon mana yang paling optimal ditanam untuk menghasilkan oksigen (Chave dkk., 2014; IPCC, 2006; Nowak dkk., 2007).
+        Panduan interaktif bagi masyarakat umum dan tim survei untuk mengenali 25 jenis pohon lengkap dengan contoh foto, mengidentifikasi spesies lewat model <strong>CNN EfficientNet-B2 (TTA)</strong>, serta mengetahui pohon mana yang paling optimal ditanam untuk menghasilkan oksigen.
       </p>
       <div class="cta-row">
         <button class="btn-start" id="btnMulai" onclick="enterApp()">
@@ -714,7 +714,7 @@ figure.gcard figcaption{font-size:14.5px;margin-top:10px;font-weight:700;text-al
 <div id="app" hidden>
   <aside>
     <div class="brand">
-      <b>Sistem Klasifikasi Pohon<br>&amp; Estimasi Oksigen</b>
+      <b>Sistem Prediksi Pohon<br>&amp; Estimasi Oksigen</b>
       <span>Hutan Kampus UNESA</span>
     </div>
     <button class="home-btn" onclick="goWelcome()">← Beranda Welcome</button>
@@ -1017,7 +1017,9 @@ function showRes(j,manual){
 
   const calc=hitungAlometrik(rho, d, dd);
   const totalUnesa=calc.o2 * pop;
-  const photos=getPhotos(t.kode,3,true);
+  const photos = (t.samples && t.samples.length)
+  ? t.samples.slice(0, 3).map(f => `/img/${encodeURIComponent(t.kode)}/${encodeURIComponent(f)}?t=${Date.now()}`)
+  : getPhotos(t.kode, 3, true);
 
   $("res").innerHTML=`<div class="panel" style="border-top:4px solid var(--leaf)">
     <div class="rh">

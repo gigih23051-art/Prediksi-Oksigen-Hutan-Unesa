@@ -1,8 +1,11 @@
 """Website lokal: python app/app.py  -> http://127.0.0.1:5000  (membaca data/processed dan models/ hasil pipeline)"""
-import io, json, math
+import io
+import json
+import math
 from pathlib import Path
+
 import pandas as pd
-from flask import Flask, jsonify, request, render_template, send_from_directory
+from flask import Flask, jsonify, render_template, request, send_from_directory
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,61 +16,83 @@ IMG_SIZE = 260
 app = Flask(__name__)
 _net = {}
 
+
 def sp_table():
     return pd.read_csv(P / "species_selected.csv")
+
 
 def agb(d, rho):
     ld = math.log(d)
     return math.exp(-1.803 + 0.976 * math.log(rho) + 2.673 * ld - 0.0299 * ld ** 2)
 
+
 def o2(d, rho, dd):
     return (agb(d + dd, rho) - agb(d, rho)) * 1.24 * 0.47 * 32 / 12
 
+
 def jload(p, default=None):
-    return json.load(open(p)) if Path(p).exists() else default
+    return json.load(open(p, encoding="utf-8")) if Path(p).exists() else default
+
 
 def model():
     if "m" not in _net:
         if not (M / "model.pt").exists():
             return None
-        import torch, torch.nn as nn
+        import torch
+        import torch.nn as nn
         from torchvision import models, transforms as T
+
         names = jload(M / "class_names.json")
         n = models.efficientnet_b2()
         n.classifier = nn.Sequential(
             nn.Dropout(p=0.45, inplace=True),
-            nn.Linear(n.classifier[1].in_features, len(names))
+            nn.Linear(n.classifier[1].in_features, len(names)),
         )
-        n.load_state_dict(torch.load(M / "model.pt", map_location="cpu"))
+        n.load_state_dict(torch.load(M / "model.pt", map_location="cpu", weights_only=True))
         n.eval()
         tf = T.Compose([
             T.ToTensor(),
-            T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+            T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
         ])
         _net["m"] = (n, names, tf, torch)
     return _net["m"]
 
-def result(row, dbh=None):
+
+def result(row, dbh=None, riap=None):
     r = row.to_dict()
-    d = float(dbh) if dbh else r["dbh_tipikal_cm"]
+    d = float(dbh) if dbh else float(r["dbh_tipikal_cm"])
+    dd = float(riap) if riap else float(r["tambah_dbh_cm_th"])
     r["dbh_dipakai_cm"] = d
-    r["o2_kg_per_pohon_th"] = round(o2(d, r["rho_g_cm3"], r["tambah_dbh_cm_th"]), 1)
-    r["o2_total_unesa_kg_th"] = round(r["o2_kg_per_pohon_th"] * r["jumlah_pohon_unesa"], 1)
+    r["tambah_dbh_cm_th"] = dd
+    r["o2_kg_per_pohon_th"] = round(o2(d, float(r["rho_g_cm3"]), dd), 1)
+    r["o2_total_unesa_kg_th"] = round(r["o2_kg_per_pohon_th"] * int(r["jumlah_pohon_unesa"]), 1)
     return r
+
 
 @app.route("/")
 def index():
     h = render_template("index.html")
-    h = h.replace("</head>", "<style>#seg{display:none}#band div:nth-child(5){display:none}.mc.off{display:none}</style></head>", 1)
-    return h.replace('<nav id="nav"></nav>', '<nav id="nav"></nav><a class="home-btn" href="/kalkulator" style="text-decoration:none;text-align:center">Kalkulator O₂ →</a>', 1)
+    h = h.replace(
+        "</head>",
+        "<style>#seg{display:none}#band div:nth-child(5){display:none}.mc.off{display:none}</style></head>",
+        1,
+    )
+    return h.replace(
+        '<nav id="nav"></nav>',
+        '<nav id="nav"></nav><a class="home-btn" href="/kalkulator" style="text-decoration:none;text-align:center">Kalkulator O₂ →</a>',
+        1,
+    )
+
 
 @app.route("/kalkulator")
 def kalkulator():
     return render_template("kalkulator.html")
 
+
 @app.route("/api/species")
 def species():
     return jsonify(sp_table().to_dict("records"))
+
 
 @app.route("/api/dataset")
 def dataset():
@@ -77,48 +102,59 @@ def dataset():
         df = pd.read_csv(mf)
         for k, g in df[df.split == "train"].groupby("kode"):
             sample[k] = g.file.head(4).str.replace(r"\.\w+$", ".jpg", regex=True).tolist()
+    master_path = P / "species_master.csv"
+    total_master = int(pd.read_csv(master_path).jumlah.sum()) if master_path.exists() else 0
     return jsonify(
         stats=jload(P / "dataset_stats.json"),
         sample=sample,
         metrics=jload(M / "metrics.json"),
         rf_metrics=None,
         history=jload(M / "history.json"),
-        total_master=int(pd.read_csv(P / "species_master.csv").jumlah.sum())
+        total_master=total_master,
     )
+
 
 @app.route("/img/<kode>/<f>")
 def img(kode, f):
     return send_from_directory(P / "images/train" / kode, f)
 
+
 @app.route("/api/predict", methods=["POST"])
 def predict():
     sp = sp_table().set_index("kode")
     dbh = request.form.get("dbh") or None
+    riap = request.form.get("riap") or None
+
     if request.form.get("manual"):
-        row = sp.loc[request.form["manual"]].copy()
-        row["kode"] = request.form["manual"]
-        return jsonify(top=[dict(result(row, dbh), prob=1.0)])
-    
+        kode = request.form["manual"]
+        row = sp.loc[kode].copy()
+        row["kode"] = kode
+        return jsonify(top=[dict(result(row, dbh, riap), prob=1.0)])
+
     m = model()
     if m is None:
-        return jsonify(error="Model belum dilatih (jalankan scripts/03_train.py). Gunakan pilihan spesies manual dulu."), 503
-    
+        return (
+            jsonify(error="Model belum dilatih (jalankan scripts/03_train.py). Gunakan pilihan spesies manual dulu."),
+            503,
+        )
+
     n, names, tf, torch = m
     im = ImageOps.exif_transpose(Image.open(io.BytesIO(request.files["image"].read()))).convert("RGB")
-    im = ImageOps.pad(im, (IMG_SIZE, IMG_SIZE), color=(114, 114, 114))
+    im = ImageOps.fit(im, (IMG_SIZE, IMG_SIZE), method=Image.Resampling.BICUBIC)
     x = tf(im).unsqueeze(0)
     with torch.no_grad():
         logits = (n(x) + n(torch.flip(x, dims=[3]))) / 2.0  # TTA
         pr = torch.softmax(logits, 1)[0]
-    
+
     top = pr.topk(min(3, len(names)))
     pairs = [(names[i], p) for p, i in zip(top.values.tolist(), top.indices.tolist())]
     out = []
     for k, p in pairs:
         row = sp.loc[k].copy()
         row["kode"] = k
-        out.append(dict(result(row, dbh), prob=round(p, 4)))
+        out.append(dict(result(row, dbh, riap), prob=round(p, 4)))
     return jsonify(top=out)
+
 
 if __name__ == "__main__":
     app.run(debug=False, port=5000)

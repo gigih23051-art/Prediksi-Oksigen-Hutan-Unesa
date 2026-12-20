@@ -9,29 +9,31 @@
   --paper:#eef3ec;
   --panel:#f9fcf8;
   --ink:#142419;
-  --mu:#586b5e;
-  --line:#ced9ce;
+  --mu:#4a5d50;
+  --line:#c8d5c8;
   --leaf:#1f6b4a;
   --leaf-2:#358f65;
   --o2:#0d788b;
   --bark:#8c5828;
   --warn:#b8432e;
+  --gold:#b07d1b;
   --glow:rgba(31,107,74,.14);
   color-scheme:light dark
 }
 @media(prefers-color-scheme:dark){
   :root{
     --paper:#0b120e;
-    --panel:#121b15;
-    --ink:#e5efe7;
-    --mu:#8ea193;
-    --line:#243329;
-    --leaf:#68c99b;
-    --leaf-2:#8de0b8;
-    --o2:#4ec5d8;
-    --bark:#d69d5c;
-    --warn:#e87d68;
-    --glow:rgba(104,201,155,.14)
+    --panel:#131d17;
+    --ink:#f0f7f2;
+    --mu:#b1c4b6;
+    --line:#2b3e31;
+    --leaf:#6fd6a5;
+    --leaf-2:#95e8bf;
+    --o2:#5ed4e8;
+    --bark:#e0aa6a;
+    --warn:#f08873;
+    --gold:#f0c665;
+    --glow:rgba(111,214,165,.14)
   }
 }
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -44,7 +46,7 @@ body{
     radial-gradient(circle at 12% 92%, color-mix(in srgb,var(--o2) 10%,transparent), transparent 45%),
     var(--paper);
   color:var(--ink);
-  font:15px/1.6 "Bahnschrift","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  font:16px/1.65 "Segoe UI Variable Text","Segoe UI","Bahnschrift",system-ui,sans-serif;
   font-variant-numeric:tabular-nums
 }
 
@@ -53,16 +55,17 @@ body{
   min-height:100vh;
   display:grid;
   place-items:center;
-  padding:32px clamp(18px,4vw,56px);
+  padding:32px clamp(20px,4vw,64px);
   position:relative;
   overflow:hidden
 }
 .hero-wrap{
-  max-width:1120px;
+  max-width:1280px;
   width:100%;
+  margin:0 auto;
   display:grid;
   grid-template-columns:1.15fr .85fr;
-  gap:36px;
+  gap:40px;
   align-items:center;
   position:relative;
   z-index:2
@@ -71,11 +74,11 @@ body{
   display:inline-flex;
   align-items:center;
   gap:8px;
-  padding:6px 14px;
+  padding:7px 15px;
   border-radius:99px;
   background:var(--panel);
   border:1px solid var(--line);
-  font-size:12.5px;
+  font-size:13.5px;
   font-weight:600;
   color:var(--leaf);
   box-shadow:0 4px 16px rgba(0,0,0,.04)
@@ -91,7 +94,7 @@ body{
   50%{transform:scale(1.25);opacity:.7}
 }
 .hero-title{
-  font-size:clamp(32px,5vw,54px);
+  font-size:clamp(34px,4.8vw,58px);
   line-height:1.08;
   letter-spacing:-.025em;
   margin:18px 0 14px;
@@ -103,25 +106,13 @@ body{
   background-clip:text;
   color:transparent
 }
-.hero-desc{
-  color:var(--mu);
-  font-size:16px;
-  max-width:56ch;
-  margin:0 0 26px
-}
+.hero-desc{color:var(--mu);font-size:17px;max-width:58ch;margin:0 0 26px}
 .cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .btn-start{
-  all:unset;
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  gap:10px;
-  padding:14px 26px;
-  border-radius:10px;
+  all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
+  padding:14px 28px;border-radius:10px;
   background:linear-gradient(135deg,var(--leaf),var(--leaf-2));
-  color:#fff;
-  font-weight:700;
-  font-size:15.5px;
+  color:#fff;font-weight:700;font-size:16px;
   box-shadow:0 10px 24px color-mix(in srgb,var(--leaf) 30%,transparent);
   transition:transform .2s ease,box-shadow .2s ease,filter .2s ease
 }
@@ -129,234 +120,542 @@ body{
 .btn-start:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 14px 30px color-mix(in srgb,var(--leaf) 38%,transparent)}
 .btn-start:active{transform:translateY(0)}
 .btn-ghost{
-  all:unset;
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:13px 20px;
-  border-radius:10px;
-  border:1px solid var(--line);
-  background:var(--panel);
-  color:var(--ink);
-  font-weight:600;
-  font-size:14.5px;
+  all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  padding:13px 22px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-weight:600;font-size:15px;
   transition:border-color .2s,background .2s,transform .2s
 }
 .btn-ghost:hover{border-color:var(--leaf);background:var(--paper);transform:translateY(-1px)}
 
 .hero-card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:24px;
-  box-shadow:0 20px 50px rgba(0,0,0,.06);
-  position:relative
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.06);position:relative
 }
 .canopy-art{
-  height:175px;
-  border-radius:12px;
+  height:185px;border-radius:12px;
   background:
     radial-gradient(circle at 25% 30%, color-mix(in srgb,var(--leaf) 28%,transparent), transparent 55%),
     radial-gradient(circle at 78% 70%, color-mix(in srgb,var(--o2) 24%,transparent), transparent 55%),
     var(--paper);
-  border:1px solid var(--line);
-  display:grid;
-  place-items:center;
-  margin-bottom:18px;
-  overflow:hidden
+  border:1px solid var(--line);display:grid;place-items:center;margin-bottom:18px;overflow:hidden
 }
-.hero-mini-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px
-}
-.mini-box{
-  background:var(--paper);
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:12px 14px
-}
-.mini-box b{display:block;font-size:18px;color:var(--leaf)}
-.mini-box span{font-size:12px;color:var(--mu)}
-.feature-pills{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:26px
-}
+.hero-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini-box{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.mini-box b{display:block;font-size:21px;color:var(--leaf)}
+.mini-box span{font-size:13.5px;color:var(--mu)}
+.feature-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
 .feature-pills span{
-  font-size:12.5px;
-  padding:5px 12px;
-  border-radius:99px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  color:var(--mu)
+  font-size:13.5px;padding:6px 14px;border-radius:99px;
+  background:var(--panel);border:1px solid var(--line);color:var(--mu)
 }
 
 /* --- APP SHELL --- */
-#app{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+#app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
 aside{
-  position:sticky;top:0;height:100vh;padding:26px 18px;
-  border-right:1px solid var(--line);
-  display:flex;flex-direction:column;gap:22px;
-  background:color-mix(in srgb,var(--panel) 92%,transparent);
-  backdrop-filter:blur(10px);
-  z-index:10
+  position:sticky;top:0;height:100vh;padding:28px 20px;
+  border-right:1px solid var(--line);display:flex;flex-direction:column;gap:22px;
+  background:color-mix(in srgb,var(--panel) 94%,transparent);
+  backdrop-filter:blur(10px);z-index:10
 }
-.brand b{display:block;font-size:19px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
-.brand span{color:var(--mu);font-size:11.5px;display:block;margin-top:6px;text-transform:uppercase;letter-spacing:.6px}
+.brand b{display:block;font-size:19.5px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.brand span{color:var(--mu);font-size:12px;display:block;margin-top:6px;text-transform:uppercase;letter-spacing:.6px}
 .home-btn{
-  all:unset;
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  padding:8px 12px;
-  border-radius:8px;
-  border:1px solid var(--line);
-  background:var(--paper);
-  color:var(--ink);
-  font-size:12.5px;
-  font-weight:600;
-  transition:all .2s
+  all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 14px;border-radius:8px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);font-size:13.5px;font-weight:600;transition:all .2s
 }
 .home-btn:hover{border-color:var(--leaf);color:var(--leaf)}
-nav{display:flex;flex-direction:column;gap:4px}
+nav{display:flex;flex-direction:column;gap:6px}
 nav button{
-  all:unset;cursor:pointer;padding:10px 14px;border-radius:8px;
+  all:unset;cursor:pointer;padding:11px 15px;border-radius:8px;
   border-left:3px solid transparent;white-space:nowrap;
-  font-weight:500;color:var(--mu);transition:all .18s ease
+  font-size:15.5px;font-weight:500;color:var(--mu);transition:all .18s ease
 }
 nav button:hover{background:var(--paper);color:var(--ink);transform:translateX(2px)}
 nav button:focus-visible{outline:2px solid var(--leaf)}
 nav button.on{background:var(--paper);border-left-color:var(--leaf);font-weight:700;color:var(--leaf)}
-.foot{margin-top:auto;font-size:12px;color:var(--mu);line-height:1.45;padding-top:12px;border-top:1px solid var(--line)}
+.foot{margin-top:auto;font-size:13px;color:var(--mu);line-height:1.5;padding-top:12px;border-top:1px solid var(--line)}
 
-main{padding:28px clamp(16px,4vw,48px) 64px;max-width:1220px;width:100%}
-main section{animation:fadeUp .28s ease}
-@keyframes fadeUp{
-  from{opacity:0;transform:translateY(8px)}
-  to{opacity:1;transform:translateY(0)}
+main{
+  width:100%;
+  max-width:1520px;
+  margin:0 auto;
+  padding:32px clamp(20px,3vw,48px) 72px
 }
+main section{animation:fadeUp .28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 /* --- BAND STATISTIK --- */
-#band{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-bottom:30px}
+#band{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:16px;
+  margin-bottom:34px
+}
 #band div{
-  background:var(--panel);border:1px solid var(--line);border-radius:10px;
-  padding:16px 18px;transition:transform .2s,box-shadow .2s,border-color .2s;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:18px 20px;transition:transform .2s,box-shadow .2s,border-color .2s;
   position:relative;overflow:hidden
 }
 #band div::after{
   content:"";position:absolute;inset:auto 0 0 0;height:3px;
-  background:linear-gradient(90deg,var(--leaf),var(--o2));
-  opacity:0;transition:opacity .2s
+  background:linear-gradient(90deg,var(--leaf),var(--o2));opacity:0;transition:opacity .2s
 }
 #band div:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.05);border-color:color-mix(in srgb,var(--leaf) 55%,var(--line))}
 #band div:hover::after{opacity:1}
-#band b{display:block;font-size:23px;font-weight:700;color:var(--leaf);margin-bottom:4px;line-height:1.15}
-#band span{color:var(--mu);font-size:12.5px;display:block;line-height:1.35}
+#band b{display:block;font-size:26px;font-weight:800;color:var(--leaf);margin-bottom:4px;line-height:1.15}
+#band span{color:var(--mu);font-size:13.5px;display:block;line-height:1.35}
 
-h2{font-size:20px;margin:0 0 16px;font-weight:700;letter-spacing:-.01em}
-h3{font-size:15px;margin:28px 0 12px;font-weight:700}
+h2{font-size:25px;margin:0 0 16px;font-weight:800;letter-spacing:-.015em}
+h3{font-size:18.5px;margin:30px 0 14px;font-weight:700;color:var(--ink)}
 .mu{color:var(--mu)}
-.grid{display:grid;grid-template-columns:minmax(290px,390px) 1fr;gap:24px;align-items:start}
-.panel{
-  background:var(--panel);border:1px solid var(--line);border-radius:12px;
-  padding:24px;box-shadow:0 4px 16px rgba(0,0,0,.03)
-}
+.grid{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 4px 16px rgba(0,0,0,.03)}
 #dz{
-  display:grid;place-items:center;min-height:205px;
+  display:grid;place-items:center;min-height:210px;
   border:2px dashed var(--line);border-radius:10px;cursor:pointer;
   text-align:center;padding:16px;color:var(--mu);overflow:hidden;
-  margin-bottom:16px;
-  transition:border-color .2s,background .2s,transform .2s;
-  background:color-mix(in srgb,var(--paper) 60%,transparent)
+  margin-bottom:16px;transition:border-color .2s,background .2s,transform .2s;
+  background:color-mix(in srgb,var(--paper) 60%,transparent);
+  font-size:15px
 }
 #dz:hover{border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 5%,transparent)}
 #dz.drag,#dz:focus-visible{background:color-mix(in srgb,var(--leaf) 11%,transparent);border-color:var(--leaf);outline:none;transform:scale(.995)}
-#dz img{max-width:100%;max-height:240px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
-label.f{font-size:13px;font-weight:600;color:var(--mu);display:block;margin-bottom:6px}
+#dz img{max-width:100%;max-height:250px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.inp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px}
+label.f{font-size:13.5px;font-weight:600;color:var(--mu);display:block;margin-bottom:5px}
 input,select{
-  font:inherit;color:inherit;background:var(--paper);
-  border:1px solid var(--line);border-radius:8px;padding:10px 12px;
-  width:100%;transition:border .2s,box-shadow .2s
+  font:inherit;font-size:15.5px;color:inherit;background:var(--paper);border:1px solid var(--line);
+  border-radius:8px;padding:11px 14px;width:100%;transition:border .2s,box-shadow .2s
 }
 input:focus,select:focus{border-color:var(--leaf);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf) 16%,transparent)}
 button.go{
-  font:inherit;cursor:pointer;background:linear-gradient(135deg,var(--leaf),var(--leaf-2));
-  color:#fff;border:0;border-radius:8px;padding:12px 16px;font-weight:700;
-  width:100%;margin-top:16px;transition:transform .18s,filter .18s,box-shadow .18s
+  font:inherit;font-size:15.5px;cursor:pointer;background:linear-gradient(135deg,var(--leaf),var(--leaf-2));
+  color:#fff;border:0;border-radius:8px;padding:13px 18px;font-weight:700;
+  width:100%;margin-top:14px;transition:transform .18s,filter .18s,box-shadow .18s
 }
 @media(prefers-color-scheme:dark){button.go{color:#09130d}}
 button.go:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 6px 16px color-mix(in srgb,var(--leaf) 28%,transparent)}
 button.go.alt{background:transparent;color:var(--leaf);border:1px solid var(--leaf);box-shadow:none}
 button.go.alt:hover{background:color-mix(in srgb,var(--leaf) 10%,transparent)}
-details{margin-top:20px;font-size:14px;color:var(--mu);border-top:1px solid var(--line);padding-top:14px}
+details{margin-top:18px;font-size:14.5px;color:var(--mu);border-top:1px solid var(--line);padding-top:14px}
 summary{cursor:pointer;font-weight:600;color:var(--ink)}
-.empty{border:1px dashed var(--line);border-radius:12px;padding:36px 24px;color:var(--mu);text-align:center;background:var(--panel)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:38px 26px;color:var(--mu);text-align:center;background:var(--panel);font-size:15.5px;grid-column:1/-1}
 .err{border:1px solid var(--warn);border-radius:12px;padding:16px;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);font-weight:500}
-code{display:block;white-space:pre-wrap;margin-top:12px;padding:12px;background:var(--paper);border-radius:8px;color:var(--ink);font:13px Consolas,monospace;border:1px solid var(--line);text-align:left}
+code{display:block;white-space:pre-wrap;margin-top:12px;padding:12px;background:var(--paper);border-radius:8px;color:var(--ink);font:13.5px Consolas,monospace;border:1px solid var(--line);text-align:left}
 .rh{display:flex;gap:20px;align-items:center}
-.ring{width:82px;flex:none}
-.rh h2{margin:0;font-size:26px;line-height:1.2;color:var(--ink)}
+.ring{width:84px;flex:none}
+.rh h2{margin:0;font-size:27px;line-height:1.2;color:var(--ink)}
 .o2{margin:20px 0 8px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .o2 b{font-size:48px;line-height:1;color:var(--o2);font-weight:800;letter-spacing:-1.5px}
-.cand{display:grid;grid-template-columns:1fr 140px 58px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.calc-box{background:var(--paper);padding:16px 18px;border-radius:10px;border:1px solid var(--line);margin-top:16px;font-size:14.5px}
+.calc-step{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);gap:14px}
+.calc-step:last-child{border-bottom:none;padding-bottom:0}
+.calc-step-label{color:var(--mu)}
+.calc-step-label small{display:block;font-family:Consolas,"Courier New",monospace;font-size:12.5px;color:var(--ink);opacity:.85;margin-top:2px}
+.calc-step b{color:var(--ink);text-align:right;white-space:nowrap}
+.cand{display:grid;grid-template-columns:1fr 160px 62px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .cand:last-child{border-bottom:none}
 .cand em{font-style:normal;text-align:right;font-weight:700}
-.bar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;min-width:60px;margin-top:4px}
+.bar{display:block;height:9px;border-radius:99px;background:var(--line);overflow:hidden;min-width:60px;margin-top:5px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),var(--leaf-2));border-radius:99px;transition:width .45s ease}
 .bar.o i{background:linear-gradient(90deg,var(--o2),color-mix(in srgb,var(--o2) 70%,#7ee8fa))}
 .bar.w i{background:var(--warn)}
 
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.03)}
-table{width:100%;border-collapse:collapse}
-th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{font-weight:700;font-size:11.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;background:var(--paper)}
+/* --- BANNER REKOMENDASI TOP 3 POHON --- */
+.rec-banner{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--leaf) 10%,var(--panel)),color-mix(in srgb,var(--o2) 8%,var(--panel)));
+  border:1px solid color-mix(in srgb,var(--leaf) 40%,var(--line));
+  border-radius:14px;
+  padding:20px 22px;
+  margin-bottom:26px
+}
+.rec-banner-head{margin-bottom:14px}
+.rec-banner-head b{font-size:17px;color:var(--ink);display:block}
+.rec-banner-head span{font-size:14px;color:var(--mu)}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.rec-item{
+  all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;transition:border-color .2s,transform .2s,box-shadow .2s
+}
+.rec-item:hover{border-color:var(--leaf);transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.06)}
+.rec-rank{
+  flex:none;width:36px;height:36px;border-radius:10px;
+  background:color-mix(in srgb,var(--gold) 18%,transparent);
+  color:var(--gold);font-weight:800;font-size:15px;display:grid;place-items:center
+}
+.rec-thumb{
+  flex:none;width:54px;height:54px;border-radius:8px;object-fit:cover;
+  border:1px solid var(--line);background:var(--paper)
+}
+.rec-info b{display:block;font-size:15.5px;color:var(--ink);line-height:1.25}
+.rec-info span{display:block;font-size:13px;color:var(--o2);font-weight:700;margin-top:2px}
+.rec-info small{display:block;font-size:12px;color:var(--mu)}
+
+/* --- BLOK RUMUS RAPI PER LANGKAH --- */
+.formula-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+  gap:18px;
+  margin-bottom:30px
+}
+.fcard{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:20px 22px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  box-shadow:0 4px 14px rgba(0,0,0,.025)
+}
+.fcard-head{display:flex;align-items:center;gap:12px}
+.fnum{
+  flex:none;width:30px;height:30px;border-radius:50%;
+  background:color-mix(in srgb,var(--leaf) 16%,transparent);
+  color:var(--leaf);font-size:14.5px;font-weight:800;display:grid;place-items:center
+}
+.fcard-head b{font-size:16.5px;color:var(--ink);line-height:1.3}
+.feq{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-left:4px solid var(--o2);
+  border-radius:8px;
+  padding:12px 14px;
+  font-family:"Cambria Math","Times New Roman",Consolas,serif;
+  font-size:15.5px;
+  line-height:1.55;
+  font-weight:600;
+  color:var(--ink);
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere
+}
+.fvars{margin:0;padding-left:18px;font-size:14px;color:var(--mu);line-height:1.6}
+.fvars li{margin-bottom:3px}
+.fvars b{color:var(--ink)}
+.fsrc{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--mu);line-height:1.5}
+.fsrc b{color:var(--leaf)}
+
+/* --- PENCARIAN & KARTU 25 SPESIES --- */
+.sp-toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  align-items:center;
+  justify-content:space-between;
+  margin:0 0 18px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 18px
+}
+.sp-search-wrap{display:flex;gap:10px;align-items:center;flex:1;min-width:260px;max-width:520px}
+.sp-search{font-size:15.5px;padding:11px 15px;flex:1}
+.btn-reset{
+  all:unset;cursor:pointer;white-space:nowrap;
+  padding:10px 14px;border-radius:8px;border:1px solid var(--line);
+  background:var(--paper);color:var(--mu);font-size:13.5px;font-weight:600;
+  transition:all .15s
+}
+.btn-reset:hover{border-color:var(--leaf);color:var(--leaf)}
+.sp-count{font-size:14.5px;font-weight:600;color:var(--mu);white-space:nowrap}
+
+.sp-cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(370px,1fr));
+  gap:20px;
+  margin-bottom:34px
+}
+.sp-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:22px 24px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,.04);
+  transition:border-color .2s,transform .2s,box-shadow .2s
+}
+.sp-card:hover,.sp-card:focus-visible{
+  border-color:var(--leaf);
+  transform:translateY(-3px);
+  box-shadow:0 12px 26px rgba(0,0,0,.09);
+  outline:none
+}
+.sp-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sp-card-head b{font-size:21px;line-height:1.25;color:var(--ink);display:block}
+.sp-latin{font-size:14.5px;color:var(--mu);display:block;margin-top:3px}
+.sp-o2-badge{
+  background:color-mix(in srgb,var(--o2) 18%,transparent);
+  color:var(--o2);
+  border:1px solid color-mix(in srgb,var(--o2) 35%,transparent);
+  padding:6px 14px;border-radius:99px;
+  font-size:14.5px;font-weight:800;white-space:nowrap
+}
+.sp-thumbs{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px
+}
+.sp-thumbs img{
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--paper);
+  display:block
+}
+.sp-thumbs-empty{
+  grid-column:1/-1;
+  background:var(--paper);
+  border:1px dashed var(--line);
+  border-radius:8px;
+  padding:12px;
+  text-align:center;
+  font-size:13px;
+  color:var(--mu)
+}
+.sp-desc{
+  font-size:15px;
+  line-height:1.6;
+  color:var(--ink);
+  background:color-mix(in srgb,var(--leaf) 8%,transparent);
+  border-left:4px solid var(--leaf);
+  padding:12px 15px;
+  border-radius:8px
+}
+.sp-stats{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px 16px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px 16px
+}
+.sp-stats span{color:var(--mu);display:block;font-size:13px;margin-bottom:2px}
+.sp-stats b{color:var(--ink);font-size:16.5px;font-weight:700}
+.sp-ref{
+  font-size:13.8px;
+  color:var(--mu);
+  line-height:1.55;
+  padding-top:10px;
+  border-top:1px dashed var(--line)
+}
+.sp-ref div{margin-top:4px}
+.sp-ref b{color:var(--ink);font-weight:700}
+.sp-cta-hint{
+  margin-top:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding-top:10px;
+  border-top:1px solid var(--line);
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--leaf)
+}
+.tier-badge{
+  font-size:12px;
+  font-weight:700;
+  padding:3px 10px;
+  border-radius:99px;
+  white-space:nowrap
+}
+.tier-hi{background:color-mix(in srgb,var(--leaf) 18%,transparent);color:var(--leaf)}
+.tier-mid{background:color-mix(in srgb,var(--o2) 18%,transparent);color:var(--o2)}
+.tier-lo{background:color-mix(in srgb,var(--bark) 18%,transparent);color:var(--bark)}
+
+/* --- MODAL DETAIL 3 FOTO POHON --- */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(6,12,9,.72);
+  backdrop-filter:blur(6px);
+  z-index:100;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  overflow-y:auto
+}
+.modal-box{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  max-width:960px;
+  width:100%;
+  max-height:92vh;
+  overflow-y:auto;
+  padding:28px;
+  box-shadow:0 28px 70px rgba(0,0,0,.45);
+  animation:fadeUp .22s ease;
+  position:relative
+}
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:16px;
+  margin-bottom:18px
+}
+.modal-head h2{margin:0;font-size:28px;line-height:1.15}
+.modal-head .sp-latin{font-size:15.5px;margin-top:4px}
+.modal-close{
+  all:unset;cursor:pointer;flex:none;
+  width:38px;height:38px;border-radius:10px;
+  border:1px solid var(--line);background:var(--paper);
+  color:var(--ink);font-size:22px;line-height:1;
+  display:grid;place-items:center;transition:all .15s
+}
+.modal-close:hover{border-color:var(--warn);color:var(--warn)}
+.modal-photos{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-bottom:20px
+}
+.modal-photo-card{
+  margin:0;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column
+}
+.modal-photo-card img{
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  display:block;
+  cursor:zoom-in;
+  transition:transform .25s ease
+}
+.modal-photo-card img:hover{transform:scale(1.03)}
+.modal-photo-card figcaption{
+  padding:10px 12px;
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--mu);
+  text-align:center;
+  border-top:1px solid var(--line)
+}
+.modal-summary-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(175px,1fr));
+  gap:12px;
+  margin-bottom:18px
+}
+.modal-stat{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px 14px
+}
+.modal-stat span{display:block;font-size:12.5px;color:var(--mu)}
+.modal-stat b{display:block;font-size:19px;color:var(--ink);margin-top:2px}
+.modal-guide{
+  background:color-mix(in srgb,var(--leaf) 9%,var(--paper));
+  border-left:4px solid var(--leaf);
+  border-radius:10px;
+  padding:16px 18px;
+  margin-bottom:16px;
+  font-size:15px;
+  line-height:1.65
+}
+.modal-guide b.title{display:block;color:var(--leaf);margin-bottom:4px;font-size:15.5px}
+.modal-refs{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px 18px;
+  font-size:14px;
+  line-height:1.65;
+  color:var(--mu)
+}
+.modal-refs b{color:var(--ink)}
+
+/* --- LIGHTBOX ZOOM FOTO --- */
+.lightbox{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.9);
+  z-index:200;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  cursor:zoom-out
+}
+.lightbox img{
+  max-width:94vw;
+  max-height:90vh;
+  border-radius:12px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6)
+}
+
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.03)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:700;font-size:12.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;background:var(--paper)}
 th.s{cursor:pointer;user-select:none}th.s:hover{color:var(--ink)}th.on{color:var(--leaf)}
 td.n,th.s:not(:first-child){text-align:right}
-td.n{min-width:130px;font-weight:600}
+td.n{font-weight:600;white-space:nowrap}
 tr:last-child td{border-bottom:none}
-tbody tr{transition:background .15s}
-tbody tr:hover{background:color-mix(in srgb,var(--leaf) 5%,transparent)}
-.tag{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid;font-weight:600;white-space:nowrap}
-.tag.sv{color:var(--leaf);border-color:color-mix(in srgb,var(--leaf) 55%,transparent);background:color-mix(in srgb,var(--leaf) 10%,transparent)}
-.tag.as{color:var(--bark);border-color:color-mix(in srgb,var(--bark) 55%,transparent);background:color-mix(in srgb,var(--bark) 10%,transparent)}
-.facts{display:flex;flex-wrap:wrap;gap:14px 32px;margin-bottom:16px;background:var(--panel);padding:18px 22px;border-radius:12px;border:1px solid var(--line)}
-.facts b{font-size:24px;color:var(--leaf);display:block;line-height:1.1}
-.drow{display:grid;grid-template-columns:180px 1fr 44px;gap:12px;align-items:center;padding:5px 0}
+tbody tr{transition:background .15s;cursor:pointer}
+tbody tr:hover{background:color-mix(in srgb,var(--leaf) 7%,transparent)}
+
+/* --- DATASET & MODEL --- */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px;background:var(--panel);padding:20px 24px;border-radius:14px;border:1px solid var(--line)}
+.facts b{font-size:26px;color:var(--leaf);display:block;line-height:1.15}
+.drow{display:grid;grid-template-columns:200px 1fr 56px;gap:14px;align-items:center;padding:7px 0;font-size:14.5px}
 .drow em{font-style:normal;text-align:right;font-weight:700}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px;margin-top:16px}
-figure{margin:0;background:var(--panel);padding:10px;border-radius:10px;border:1px solid var(--line);transition:transform .2s,box-shadow .2s}
-figure:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.06)}
-figure div{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
-figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
-figcaption{font-size:13px;margin-top:8px;font-weight:700;text-align:center;color:var(--ink)}
-.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;max-width:480px}
-.mc{border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.03)}
-.mc h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mu)}
-.big{font-size:40px;font-weight:800;color:var(--leaf);line-height:1}
-.big2{font-size:24px;font-weight:700;margin-top:8px;color:var(--ink)}
-.cv{width:100%;max-width:640px;margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
-.leg{font-size:13px;color:var(--mu);display:flex;gap:14px;align-items:center;margin-bottom:8px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:18px;margin-top:16px}
+figure.gcard{margin:0;background:var(--panel);padding:12px;border-radius:12px;border:1px solid var(--line);transition:transform .2s,box-shadow .2s;cursor:pointer}
+figure.gcard:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.06);border-color:var(--leaf)}
+figure.gcard div{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+figure.gcard img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
+figure.gcard figcaption{font-size:14.5px;margin-top:10px;font-weight:700;text-align:center;color:var(--ink)}
+
+.md-top-grid{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:22px;align-items:stretch;margin-bottom:24px}
+.mc{border:1px solid var(--line);border-radius:14px;padding:24px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.03);display:flex;flex-direction:column;justify-content:center}
+.mc h3{margin:0 0 14px;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--mu)}
+.big{font-size:44px;font-weight:800;color:var(--leaf);line-height:1}
+.big2{font-size:28px;font-weight:700;margin-top:12px;color:var(--ink)}
+.cv-card{border:1px solid var(--line);border-radius:14px;padding:22px 24px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.03)}
+.cv-card h3{margin:0 0 8px;font-size:16px}
+.cv{width:100%;height:auto;display:block;margin-top:8px}
+.leg{font-size:14px;color:var(--mu);display:flex;gap:14px;align-items:center;margin-bottom:8px}
 .leg i{width:16px;height:4px;display:inline-block;border-radius:2px}
 .l1{background:var(--leaf)}.l2{background:var(--bark)}
-.hm{display:grid;gap:2px;background:var(--line);max-width:600px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.md-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.hm-wrap{border:1px solid var(--line);border-radius:14px;padding:22px 24px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.03)}
+.hm-wrap h3{margin:0 0 14px}
+.hm{display:grid;gap:2px;background:var(--line);width:100%;max-width:640px;margin:0 auto;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .hm b{aspect-ratio:1;background:var(--panel)}
 
+@media(max-width:1024px){
+  .md-top-grid,.md-bottom-grid{grid-template-columns:1fr}
+}
 @media(max-width:920px){
   .hero-wrap{grid-template-columns:1fr}
   #app{grid-template-columns:1fr}
   aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-right:0;border-bottom:1px solid var(--line)}
   nav{flex-direction:row;overflow-x:auto;width:100%}
   .foot{display:none}
-  main{padding-top:20px}
+  main{padding:22px 16px 56px}
   .grid{grid-template-columns:1fr}
   #band{grid-template-columns:repeat(2,1fr)}
-  .cand{grid-template-columns:1fr 80px 50px}
-  .drow{grid-template-columns:115px 1fr 42px}
+  .cand{grid-template-columns:1fr 80px 52px}
+  .drow{grid-template-columns:130px 1fr 48px}
+  .formula-grid,.sp-cards{grid-template-columns:1fr}
+  .modal-photos{grid-template-columns:1fr}
+  .modal-box{padding:20px}
 }
 </style>
 </head>
@@ -366,10 +665,10 @@ figcaption{font-size:13px;margin-top:8px;font-weight:700;text-align:center;color
 <section id="welcome" aria-label="Selamat Datang">
   <div class="hero-wrap">
     <div>
-      <span class="badge"><i></i> Hutan Kampus UNESA • AI & Alometrik Ekologis</span>
-      <h1 class="hero-title">Prediksi Pohon &amp; <span>Estimasi Oksigen</span> Cerdas</h1>
+      <span class="badge"><i></i> Hutan Kampus UNESA • Edukasi &amp; Survei Pohon</span>
+      <h1 class="hero-title">Kenali Pohon &amp; <span>Estimasi Oksigen</span> Cerdas</h1>
       <p class="hero-desc">
-        Identifikasi spesies pohon secara otomatis menggunakan model <strong>CNN EfficientNet-B0</strong>, dan prediksi oksigen tahunan berbasis diameter batang (DBH) dan populasi Hutan UNESA.
+        Panduan interaktif bagi masyarakat umum dan tim survei untuk mengenali 25 jenis pohon lengkap dengan contoh foto, mengidentifikasi spesies lewat model <strong>CNN EfficientNet-B2 (TTA)</strong>, serta mengetahui pohon mana yang paling optimal ditanam untuk menghasilkan oksigen (Chave dkk., 2014; IPCC, 2006; Nowak dkk., 2007).
       </p>
       <div class="cta-row">
         <button class="btn-start" id="btnMulai" onclick="enterApp()">
@@ -377,13 +676,13 @@ figcaption{font-size:13px;margin-top:8px;font-weight:700;text-align:center;color
           <span aria-hidden="true">→</span>
         </button>
         <button class="btn-ghost" onclick="enterApp(1)">
-          Lihat Estimasi O₂ per Spesies
+          Pelajari 25 Spesies &amp; Foto
         </button>
       </div>
       <div class="feature-pills">
-        <span>Klasifikasi Foto Pohon</span>
-        <span>Kalkulasi Alometrik O₂</span>
-        <span>Arsitektur CNN EfficientNet-B0</span>
+        <span>3 Contoh Foto per Pohon</span>
+        <span>Rekomendasi Pohon O₂ Tertinggi</span>
+        <span>Kalkulasi Alometrik Terstandar</span>
       </div>
     </div>
 
@@ -403,8 +702,8 @@ figcaption{font-size:13px;margin-top:8px;font-weight:700;text-align:center;color
           <span>Populasi Hutan UNESA</span>
         </div>
         <div class="mini-box">
-          <b id="wTotalSpesies">Spesies</b>
-          <span>Kelas yang Diprediksi</span>
+          <b id="wTotalSpesies">25 Spesies</b>
+          <span>Kelas Teridentifikasi</span>
         </div>
       </div>
     </div>
@@ -420,48 +719,165 @@ figcaption{font-size:13px;margin-top:8px;font-weight:700;text-align:center;color
     </div>
     <button class="home-btn" onclick="goWelcome()">← Beranda Welcome</button>
     <nav id="nav"></nav>
-    <p class="foot">Estimasi serapan Oksigen bersih berdasarkan pertumbuhan biomassa pohon (Alometrik).</p>
+    <p class="foot">Perhitungan produksi O₂ bersih tahunan mengacu pada Chave dkk. (2014), IPCC (2003, 2006), &amp; Nowak dkk. (2007).</p>
   </aside>
 
   <main>
     <div id="band"></div>
 
+    <!-- TAB 0: PREDIKSI -->
     <section>
       <div class="grid">
         <div class="panel">
-          <h2>Identifikasi Pohon</h2>
+          <h2>Identifikasi &amp; Parameter Pohon</h2>
           <label id="dz" tabindex="0">
             <input type="file" id="f" accept="image/*" hidden>
             <img id="prev" alt="Pratinjau foto" hidden>
             <span id="dzt">Tarik foto ke sini atau klik untuk memilih</span>
           </label>
-          <label class="f" for="dbh">Diameter batang (DBH, cm) — Opsional</label>
-          <input id="dbh" type="number" step="0.1" min="1" placeholder="Kosongkan untuk nilai default">
-          <button class="go" onclick="pred()">Prediksi Spesies</button>
-          <details>
-            <summary>Hitung manual tanpa model</summary>
-            <select id="man" style="margin-top:12px"></select>
-            <button class="go alt" onclick="pred(1)">Pilih &amp; Hitung Oksigen</button>
+          <div class="inp-grid">
+            <div>
+              <label class="f" for="dbh">DBH (cm)</label>
+              <input id="dbh" type="number" step="0.1" min="1" placeholder="Default spesies">
+            </div>
+            <div>
+              <label class="f" for="riap">Riap ΔD (cm/th)</label>
+              <input id="riap" type="number" step="0.01" min="0.05" placeholder="Default spesies">
+            </div>
+          </div>
+          <button class="go" onclick="pred()">Prediksi Spesies &amp; Hitung O₂</button>
+          <details open>
+            <summary>Pilih spesies secara langsung tanpa foto (Hitung Manual)</summary>
+            <select id="man" style="margin-top:12px" onchange="fillDefaultParams()"></select>
+            <button class="go alt" onclick="pred(1)">Hitung Oksigen Spesies Terpilih</button>
           </details>
         </div>
 
         <div id="res">
-          <div class="empty">Hasil klasifikasi dan estimasi oksigen akan muncul di sini. Unggah foto lalu klik Prediksi Spesies.</div>
+          <div class="empty">Unggah foto pohon (atau pilih spesies secara langsung) lalu masukkan DBH dan riap diameter jika tersedia untuk melihat rincian perhitungan oksigen langkah demi langkah.</div>
         </div>
       </div>
     </section>
 
+    <!-- TAB 1: PENJELASAN RUMUS + REKOMENDASI + 25 SPESIES & 3 FOTO -->
     <section hidden>
-      <h2>Estimasi Oksigen per Spesies</h2>
+      <h2>Panduan &amp; Estimasi Oksigen per Spesies (25 Pohon)</h2>
+      <p class="mu" style="margin:-6px 0 22px;font-size:15.5px;max-width:85ch">
+        Setiap spesies pohon menghasilkan oksigen (O₂) bersih tahunan yang berbeda sesuai kerapatan kayu (ρ), diameter batang (DBH), dan riap diameter tahunan (ΔD). Klik kartu pohon mana saja untuk melihat <strong>3 contoh foto pohon</strong> secara lebih besar beserta panduan penanaman dan sumber rujukannya.
+      </p>
+
+      <!-- REKOMENDASI TOP 3 POHON O2 TERTINGGI -->
+      <div id="recBanner" class="rec-banner" hidden></div>
+
+      <!-- BLOK RUMUS RAPI PER LANGKAH -->
+      <h3>1. Tahapan Rumus Perhitungan Produksi Oksigen (O₂)</h3>
+      <div class="formula-grid">
+        <article class="fcard">
+          <div class="fcard-head">
+            <span class="fnum">1</span>
+            <b>Biomassa Atas Tanah (AGB)</b>
+          </div>
+          <div class="feq">
+            AGB(D) = exp(−1,803 − 0,976E<br>
+            + 0,976 ln(ρ) + 2,673 ln(D) − 0,0299 (ln D)²)
+          </div>
+          <ul class="fvars">
+            <li><b>D</b> = diameter setinggi dada / DBH (cm)</li>
+            <li><b>ρ</b> = kerapatan kayu jenis pohon (g/cm³)</li>
+            <li><b>E</b> = indeks tekanan iklim (diset 0 untuk tropis lembab)</li>
+          </ul>
+          <div class="fsrc"><b>Rujukan:</b> Chave dkk. (2014), <em>Global Change Biology</em>, 20(10), 3177–3190 (Persamaan 7) &amp; GWDD v1 (Zanne dkk., 2009).</div>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard-head">
+            <span class="fnum">2</span>
+            <b>Pertambahan Biomassa Tahunan (ΔAGB)</b>
+          </div>
+          <div class="feq">ΔAGB = AGB(D + ΔD) − AGB(D)</div>
+          <ul class="fvars">
+            <li><b>ΔD</b> = riap pertumbuhan diameter batang per tahun (cm/th)</li>
+            <li>Menghitung tambahan biomassa baru dalam 1 tahun (kg/th)</li>
+          </ul>
+          <div class="fsrc"><b>Rujukan:</b> Selisih pertumbuhan tahunan berbasis persamaan Chave dkk. (2014).</div>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard-head">
+            <span class="fnum">3</span>
+            <b>Biomassa Total Termasuk Akar (ΔB)</b>
+          </div>
+          <div class="feq">ΔB = ΔAGB × (1 + R) = ΔAGB × 1,24</div>
+          <ul class="fvars">
+            <li><b>R</b> = rasio biomassa akar terhadap tajuk = <b>0,24</b></li>
+            <li>Satuan hasil: <b>kg biomassa kering / pohon / tahun</b></li>
+          </ul>
+          <div class="fsrc"><b>Rujukan:</b> IPCC (2003), <em>Good Practice Guidance for LULUCF</em>, Tabel 3A.1.8 (hutan lembab primer tropis).</div>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard-head">
+            <span class="fnum">4</span>
+            <b>Serapan Karbon Bersih (ΔC)</b>
+          </div>
+          <div class="feq">ΔC = ΔB × CF = ΔB × 0,47</div>
+          <ul class="fvars">
+            <li><b>CF</b> = fraksi karbon biomassa kering = <b>0,47</b> (47%)</li>
+            <li>Satuan hasil: <b>kg C / pohon / tahun</b></li>
+          </ul>
+          <div class="fsrc"><b>Rujukan:</b> IPCC (2006), <em>Guidelines for National Greenhouse Gas Inventories</em>, Vol. 4, Tabel 4.3.</div>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard-head">
+            <span class="fnum">5</span>
+            <b>Produksi Oksigen Bersih per Pohon (O₂)</b>
+          </div>
+          <div class="feq">O₂ = ΔC × (32 / 12)</div>
+          <ul class="fvars">
+            <li><b>32 / 12</b> = rasio massa molar O₂ (32) terhadap C (12)</li>
+            <li>Satuan hasil: <b>kg O₂ / pohon / tahun</b></li>
+          </ul>
+          <div class="fsrc"><b>Rujukan:</b> Nowak, Hoehn, &amp; Crane (2007), <em>Arboriculture &amp; Urban Forestry</em>, 33(3), 220–226.</div>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard-head">
+            <span class="fnum">6</span>
+            <b>Total Produksi O₂ per Spesies di UNESA</b>
+          </div>
+          <div class="feq">O₂ Total = O₂ per pohon × n</div>
+          <ul class="fvars">
+            <li><b>n</b> = jumlah individu pohon spesies tersebut di Hutan UNESA</li>
+            <li>Satuan hasil: <b>kg O₂ / tahun</b></li>
+          </ul>
+          <div class="fsrc"><b>Rujukan:</b> Data pemetaan populasi pohon Hutan Kampus UNESA.</div>
+        </article>
+      </div>
+
+      <!-- KARTU 25 SPESIES + 3 CONTOH FOTO + SUMBER RUJUKAN -->
+      <h3>2. Rincian 25 Spesies, Contoh Foto &amp; Sumber Parameter</h3>
+      <div class="sp-toolbar">
+        <div class="sp-search-wrap">
+          <input id="spSearch" class="sp-search" type="search" placeholder="Cari nama pohon / nama ilmiah / kode..." oninput="drawSp()">
+          <button class="btn-reset" type="button" id="btnResetSearch" onclick="resetSearch()" hidden>Reset</button>
+        </div>
+        <span class="sp-count" id="spCountInfo">Menampilkan 25 spesies</span>
+      </div>
+      <div id="spCards" class="sp-cards"></div>
+
+      <!-- TABEL RINGKASAN -->
+      <h3>3. Tabel Ringkasan &amp; Perbandingan 25 Spesies</h3>
       <div class="tw"><table id="sp"></table></div>
-      <p class="mu" style="margin-top:16px">Nilai O₂ dihitung berdasarkan berat jenis kayu, DBH tipikal, dan pertambahan diameter per tahun. Klik judul kolom untuk mengurutkan data.</p>
     </section>
 
+    <!-- TAB 2: DATASET -->
     <section hidden>
       <h2>Dataset Latih</h2>
       <div id="ds"></div>
     </section>
 
+    <!-- TAB 3: MODEL -->
     <section hidden>
       <h2>Evaluasi Model</h2>
       <div id="md"></div>
@@ -469,13 +885,63 @@ figcaption{font-size:13px;margin-top:8px;font-weight:700;text-align:center;color
   </main>
 </div>
 
+<!-- MODAL DETAIL SPESIES & 3 CONTOH FOTO POHON -->
+<div id="spModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="spModalTitle">
+  <div class="modal-box" id="spModalBox"></div>
+</div>
+
+<!-- LIGHTBOX ZOOM FOTO -->
+<div id="lightbox" class="lightbox" hidden onclick="this.hidden=true">
+  <img id="lightboxImg" src="" alt="Perbesar foto pohon">
+</div>
+
 <script>
 const $=i=>document.getElementById(i),nf=(x,d=1)=>Number(x).toLocaleString("id-ID",{maximumFractionDigits:d}),pc=x=>nf(x*100)+"%";
-const TABS=["Prediksi","Spesies & O₂","Dataset","Model"],MODEL_LABEL="CNN EfficientNet-B0";
-let SP=[],D={},sk="o2_total_kg_th",sd=-1;
+const TABS=["Prediksi","Spesies & O₂","Dataset","Model"],MODEL_LABEL="CNN EfficientNet-B2 (TTA)";
+let SP=[],D={},sk="o2_total_kg_th",sd=-1,RANK_MAP={};
 const nm=k=>(SP.find(s=>s.kode==k)||{}).nama_lokal||k;
 const empty=(t,c)=>`<div class="empty">${t}${c?`<code>${c}</code>`:""}</div>`;
 const bar=(v,m,c="")=>`<span class="bar ${c}"><i style="width:${Math.max(1,100*v/m)}%"></i></span>`;
+
+// Opsional: isi jika ingin memaksa foto tertentu untuk spesies tertentu
+// Contoh: S06: ["/static/samples/S06/1.jpg", "/static/samples/S06/2.jpg", "/static/samples/S06/3.jpg"]
+const CUSTOM_PHOTOS = {};
+
+// Acak daftar foto agar 3 contoh yang tampil setelah prediksi tidak monoton
+function shuffleArr(arr){
+  const a = [...arr];
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getPhotos(kode, limit = 3, randomPick = false){
+  if(CUSTOM_PHOTOS[kode] && CUSTOM_PHOTOS[kode].length){
+    const custom = randomPick ? shuffleArr(CUSTOM_PHOTOS[kode]) : CUSTOM_PHOTOS[kode];
+    return custom.slice(0, limit);
+  }
+  const list = (D.sample && D.sample[kode]) || [];
+  const chosen = randomPick ? shuffleArr(list) : list;
+  return chosen.slice(0, limit).map(f => `/img/${encodeURIComponent(kode)}/${encodeURIComponent(f)}`);
+}
+
+function getTier(o2){
+  const vals=SP.map(x=>Number(x.o2_kg_per_pohon_th)||0).sort((a,b)=>a-b);
+  if(!vals.length)return{label:"Sedang",cls:"tier-mid",note:"berada di tingkat menengah dalam dataset UNESA."};
+  const q1=vals[Math.floor(vals.length*0.33)]||0;
+  const q2=vals[Math.floor(vals.length*0.66)]||0;
+  if(o2>=q2)return{label:"O₂ Tinggi",cls:"tier-hi",note:"sangat direkomendasikan untuk penanaman baru bila lahan memungkinkan karena produksi O₂ per pohonnya termasuk kelompok tertinggi di dataset UNESA."};
+  if(o2>=q1)return{label:"O₂ Sedang",cls:"tier-mid",note:"cocok sebagai pohon peneduh dan pelengkap penghijauan dengan produksi O₂ per pohon kategori menengah."};
+  return{label:"O₂ Rendah–Sedang",cls:"tier-lo",note:"memiliki laju produksi O₂ per pohon lebih rendah dibanding spesies terbesar, namun tetap bermanfaat untuk keanekaragaman hayati dan keteduhan."};
+}
+
+function buildRankMap(){
+  const sorted=[...SP].sort((a,b)=>b.o2_kg_per_pohon_th-a.o2_kg_per_pohon_th);
+  RANK_MAP={};
+  sorted.forEach((s,i)=>{RANK_MAP[s.kode]=i+1;});
+}
 
 function enterApp(tabIndex=0){
   $("welcome").hidden=true;
@@ -500,17 +966,39 @@ $("f").onchange=setF;dz.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDe
 dz.addEventListener("drop",e=>{$("f").files=e.dataTransfer.files;setF()});
 const ring=p=>`<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--leaf)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${163.4*p} 163.4" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" font-size="14" font-weight="bold" fill="var(--ink)">${Math.round(p*100)}%</text></svg>`;
 
+function fillDefaultParams(){
+  const s=SP.find(x=>x.kode==$("man").value);
+  if(!s)return;
+  $("dbh").placeholder=`Default: ${s.dbh_tipikal_cm} cm`;
+  $("riap").placeholder=`Default: ${s.tambah_dbh_cm_th} cm/th`;
+}
+
+function hitungAlometrik(rho, d, dd){
+  const agb = (diam) => {
+    const ld = Math.log(diam);
+    return Math.exp(-1.803 + 0.976 * Math.log(rho) + 2.673 * ld - 0.0299 * ld * ld);
+  };
+  const agb0 = agb(d);
+  const agb1 = agb(d + dd);
+  const dAgb = agb1 - agb0;
+  const dBio = dAgb * 1.24;
+  const dCarbon = dBio * 0.47;
+  const o2 = dCarbon * (32.0 / 12.0);
+  return {agb0, agb1, dAgb, dBio, dCarbon, o2};
+}
+
 async function pred(manual){
   const fd=new FormData();
   fd.append("engine","cnn");
   if($("dbh").value)fd.append("dbh",$("dbh").value);
+  if($("riap").value)fd.append("riap",$("riap").value);
   if(manual)fd.append("manual",$("man").value);
   else{
     const f=$("f").files[0];
     if(!f){$("res").innerHTML=empty("Pilih foto terlebih dahulu.");return}
     fd.append("image",f);
   }
-  $("res").innerHTML=empty("Memproses gambar…");
+  $("res").innerHTML=empty("Memproses klasifikasi & kalkulasi alometrik…");
   try{
     const r=await fetch("/api/predict",{method:"POST",body:fd}),j=await r.json();
     j.error?$("res").innerHTML=`<div class="err">${j.error}</div>`:showRes(j,manual);
@@ -520,19 +1008,71 @@ async function pred(manual){
 }
 
 function showRes(j,manual){
-  const t=j.top[0],own=$("dbh").value;
-  $("res").innerHTML=`<div class="panel" style="border-top:4px solid var(--leaf)"><div class="rh">${manual?"":ring(t.prob)}<div><div class="mu" style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">${manual?"Dipilih manual":MODEL_LABEL}</div><h2>${t.nama_lokal}</h2><i class="mu">${t.nama_ilmiah}</i></div></div>
-  <div class="o2"><b>${nf(t.o2_kg_per_pohon_th)}</b><span style="font-weight:500">kg O₂ / pohon / tahun</span></div>
-  <p style="background:var(--paper);padding:12px;border-radius:8px;border:1px solid var(--line);margin-top:16px">
-    Dihitung dengan DBH <b>${nf(t.dbh_dipakai_cm)} cm</b> (${own?"input manual":t.dbh_sumber}).<br>
-    Populasi di Hutan UNESA: <b>${t.jumlah_pohon_unesa} pohon</b>.<br>
-    Estimasi total: <b>${nf(t.o2_total_unesa_kg_th,0)} kg O₂ / tahun</b>.
-  </p>
-  ${manual?"":`<h3>Kandidat Prediksi Lain</h3>`+j.top.map(x=>`<div class="cand"><span>${x.nama_lokal}</span>${bar(x.prob,1)}<em>${pc(x.prob)}</em></div>`).join("")}</div>`;
+  const t=j.top[0];
+  const spObj=SP.find(s=>s.kode==t.kode)||{};
+  const rho=Number(spObj.rho_g_cm3||t.rho_g_cm3||0.5);
+  const d=Number($("dbh").value||t.dbh_dipakai_cm||spObj.dbh_tipikal_cm||20);
+  const dd=Number($("riap").value||t.tambah_dbh_cm_th||spObj.tambah_dbh_cm_th||1.0);
+  const pop=Number(t.jumlah_pohon_unesa||spObj.jumlah_pohon_unesa||0);
+
+  const calc=hitungAlometrik(rho, d, dd);
+  const totalUnesa=calc.o2 * pop;
+  const photos=getPhotos(t.kode,3,true);
+
+  $("res").innerHTML=`<div class="panel" style="border-top:4px solid var(--leaf)">
+    <div class="rh">
+      ${manual?"":ring(t.prob)}
+      <div>
+        <div class="mu" style="font-size:12.5px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">${manual?"Spesies Terpilih (Hitung Manual)":MODEL_LABEL}</div>
+        <h2>${t.nama_lokal}</h2>
+        <i class="mu">${t.nama_ilmiah}</i>
+      </div>
+    </div>
+
+    ${photos.length?`<div class="sp-thumbs" style="margin-top:16px">${photos.map((u,idx)=>`<img loading="lazy" src="${u}" alt="${t.nama_lokal} ${idx+1}" style="cursor:zoom-in" onclick="zoomImg('${u}')">`).join("")}</div>`:""}
+
+    <div class="o2">
+      <b>${nf(calc.o2,2)}</b>
+      <span style="font-weight:500">kg O₂ / pohon / tahun</span>
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-step">
+        <div class="calc-step-label">Parameter Input<small>ρ (Kerapatan Kayu) | D (DBH) | ΔD (Riap)</small></div>
+        <b>${nf(rho,3)} g/cm³ | ${nf(d,1)} cm | ${nf(dd,2)} cm/th</b>
+      </div>
+      <div class="calc-step">
+        <div class="calc-step-label">1. AGB Awal → AGB Akhir<small>AGB(${nf(d,1)}) → AGB(${nf(d+dd,2)})</small></div>
+        <b>${nf(calc.agb0,2)} → ${nf(calc.agb1,2)} kg</b>
+      </div>
+      <div class="calc-step">
+        <div class="calc-step-label">2. Pertambahan Biomassa Tajuk<small>ΔAGB = ${nf(calc.agb1,2)} − ${nf(calc.agb0,2)}</small></div>
+        <b>${nf(calc.dAgb,2)} kg/th</b>
+      </div>
+      <div class="calc-step">
+        <div class="calc-step-label">3. Biomassa Total + Akar<small>ΔB = ${nf(calc.dAgb,2)} × 1,24</small></div>
+        <b>${nf(calc.dBio,2)} kg/th</b>
+      </div>
+      <div class="calc-step">
+        <div class="calc-step-label">4. Serapan Karbon Bersih<small>ΔC = ${nf(calc.dBio,2)} × 0,47</small></div>
+        <b>${nf(calc.dCarbon,2)} kg C/th</b>
+      </div>
+      <div class="calc-step">
+        <div class="calc-step-label">5. Produksi O₂ Bersih<small>O₂ = ${nf(calc.dCarbon,2)} × (32 / 12)</small></div>
+        <b>${nf(calc.o2,2)} kg O₂/th</b>
+      </div>
+      <div class="calc-step">
+        <div class="calc-step-label">6. Total Populasi UNESA<small>${nf(calc.o2,2)} × ${pop} pohon</small></div>
+        <b>${nf(totalUnesa,1)} kg O₂/th</b>
+      </div>
+    </div>
+
+    ${manual?"":`<h3>Kandidat Prediksi Teratas</h3>`+j.top.map(x=>`<div class="cand"><span>${x.nama_lokal}</span>${bar(x.prob,1)}<em>${pc(x.prob)}</em></div>`).join("")}
+  </div>`;
 }
 
 function drawBand(){
-  const totalPohonUNESA = 971;
+  const totalPohonUNESA = D.total_master || 971;
   const totalPohonDataset = SP.reduce((a,s)=>a+s.jumlah_pohon_unesa,0);
   const totalO2Dataset = SP.reduce((a,s)=>a+s.o2_total_kg_th,0);
   const avgO2 = totalPohonDataset ? (totalO2Dataset / totalPohonDataset) : 0;
@@ -544,29 +1084,223 @@ function drawBand(){
   const m=D.metrics;
 
   $("band").innerHTML=[
-    [nf(totalPohonUNESA,0)+" Pohon", "Total keseluruhan di Hutan Unesa"],
-    [nf(totalPohonDataset,0)+" Pohon", "Terdata dalam "+SP.length+" Spesies dataset"],
+    [nf(totalPohonUNESA,0)+" Pohon", "Total populasi Hutan UNESA"],
+    [nf(totalPohonDataset,0)+" Pohon", "Terdata dalam "+SP.length+" spesies utama"],
     [SP.length+" Spesies", "Kelas teridentifikasi model"],
-    [m?pc(m.test_acc):"-", "Akurasi Uji CNN"],
-    [nf(tot/1000,2)+" Ton", "Estimasi O₂ dari 971 pohon"]
+    [m?pc(m.test_acc):"-", "Akurasi Uji EfficientNet-B2"],
+    [nf(tot/1000,2)+" Ton", "Estimasi O₂ populasi UNESA"]
   ].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("");
 }
 
-function drawSp(){const m=Math.max(...SP.map(s=>s.o2_total_kg_th),1),rows=[...SP].sort((a,b)=>sd*(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0));
- const th=(k,t)=>`<th data-k="${k}" class="s${sk==k?" on":""}">${t}${sk==k?(sd<0?" ↓":" ↑"):""}</th>`;
- $("sp").innerHTML=`<tr>${th("nama_lokal","Spesies")}${th("o2_kg_per_pohon_th","kg O₂ / Pohon")}${th("jumlah_pohon_unesa","Jumlah Pohon")}${th("o2_total_kg_th","Total kg O₂ / Tahun")}<th>DBH Sumber</th></tr>`+
- rows.map(s=>`<tr><td><b>${s.nama_lokal}</b><br><i class="mu" style="font-size:12px">${s.nama_ilmiah}</i></td><td class="n">${nf(s.o2_kg_per_pohon_th)}</td><td class="n">${s.jumlah_pohon_unesa}</td><td class="n">${nf(s.o2_total_kg_th,0)}${bar(s.o2_total_kg_th,m,"o")}</td><td><span class="tag ${s.dbh_sumber=="survei UNESA"?"sv":"as"}">${s.dbh_sumber=="survei UNESA"?"Survei":"Asumsi"}</span></td></tr>`).join("")}
-$("sp").onclick=e=>{const h=e.target.closest("th[data-k]");if(!h)return;const k=h.dataset.k;sd=k==sk?-sd:(k=="nama_lokal"?1:-1);sk=k;drawSp()};
+function drawRecBanner(){
+  const el=$("recBanner");
+  if(!SP.length){el.hidden=true;return;}
+  const top3=[...SP].sort((a,b)=>b.o2_kg_per_pohon_th-a.o2_kg_per_pohon_th).slice(0,3);
+  el.hidden=false;
+  el.innerHTML=`
+    <div class="rec-banner-head">
+      <b>Rekomendasi Pohon Terbaik untuk Oksigen Maksimal (per Pohon/Tahun)</b>
+      <span>Berdasarkan hasil perhitungan alometrik dari ${SP.length} spesies di Hutan UNESA. Klik salah satu untuk melihat 3 contoh foto dan rincian sumbernya.</span>
+    </div>
+    <div class="rec-grid">
+      ${top3.map((s,i)=>{
+        const ph=getPhotos(s.kode,1)[0];
+        return `<button type="button" class="rec-item" onclick="openSpModal('${s.kode}')">
+          <div class="rec-rank">#${i+1}</div>
+          ${ph?`<img class="rec-thumb" src="${ph}" alt="${s.nama_lokal}" loading="lazy">`:""}
+          <div class="rec-info">
+            <b>${s.nama_lokal}</b>
+            <span>${nf(s.o2_kg_per_pohon_th,1)} kg O₂ / pohon / th</span>
+            <small>${s.nama_ilmiah} • Lihat 3 foto →</small>
+          </div>
+        </button>`;
+      }).join("")}
+    </div>`;
+}
 
-function drawDs(){const st=D.stats;if(!st){$("ds").innerHTML=empty("Dataset belum dibuat. Jalankan dua perintah ini berurutan:","python scripts/01_download_images.py --per-class 100\npython scripts/02_preprocess.py");return}
- const pk=Object.entries(st.per_kelas).sort((a,b)=>b[1]-a[1]),mx=(pk[0]&&pk[0][1])||1;
- $("ds").innerHTML=`<div class="facts"><div><b>${nf(st.total,0)}</b> <span class="mu">Total Gambar</span></div>${Object.entries(st.per_split).map(([k,v])=>`<div><b>${v}</b> <span class="mu">${k}</span></div>`).join("")}${Object.entries(st.per_asal).map(([k,v])=>`<div><b>${v}</b> <span class="mu">foto ${k}</span></div>`).join("")}</div>
- <p class="mu">Dibuang saat preprocessing: ${Object.entries(st.ditolak).map(([k,v])=>`${k} ${v}`).join(", ")}.</p>
- <h3>Distribusi Gambar per Spesies</h3>${pk.map(([k,v])=>`<div class="drow"><span>${nm(k)}</span>${bar(v,mx)}<em>${v}</em></div>`).join("")}
- <h3>Contoh Gambar Latih</h3><div class="gal">${Object.entries(D.sample||{}).map(([k,v])=>`<figure><div>${v.map(f=>`<img loading="lazy" src="/img/${k}/${f}" alt="${nm(k)}">`).join("")}</div><figcaption>${nm(k)}</figcaption></figure>`).join("")}</div>`}
+/* --- PENCARIAN KETAT (SESUAI KETIKAN NAMA POHON) --- */
+function normText(str){
+  return String(str||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
+function matchSpecies(s,rawQ){
+  const q=normText(rawQ);
+  if(!q)return true;
+  const nama=normText(s.nama_lokal);
+  const ilmiah=normText(s.nama_ilmiah);
+  const kode=normText(s.kode);
+  return nama.includes(q)||ilmiah.includes(q)||kode===q;
+}
+function resetSearch(){
+  if($("spSearch")){$("spSearch").value="";drawSp();}
+}
 
-function curve(h){const W=560,H=190,p=30,n=h.length,x=i=>p+(W-2*p)*(n>1?i/(n-1):.5),y=v=>H-p-(H-2*p)*v,P=k=>h.map((r,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(r[k]).toFixed(1)).join(""),f=h.findIndex(r=>r.fase==2);
- return `<svg class="cv" viewBox="0 0 ${W} ${H}"><g stroke="var(--line)" fill="var(--mu)" font-size="10">${[0,.5,1].map(v=>`<line x1="${p}" x2="${W-p}" y1="${y(v)}" y2="${y(v)}"/><text x="2" y="${y(v)+3}" stroke="none">${v*100}%</text>`).join("")}</g>${f>0?`<line x1="${x(f)}" x2="${x(f)}" y1="${p-8}" y2="${H-p}" stroke="var(--mu)" stroke-dasharray="3 3"/><text x="${x(f)+4}" y="${p}" font-size="10" fill="var(--mu)">fase 2</text>`:""}<path d="${P("train_acc")}" fill="none" stroke="var(--bark)" stroke-width="2"/><path d="${P("val_acc")}" fill="none" stroke="var(--leaf)" stroke-width="2.5"/></svg>`}
+function zoomImg(url){
+  $("lightboxImg").src=url;
+  $("lightbox").hidden=false;
+}
+
+function openSpModal(kode){
+  const s=SP.find(x=>x.kode===kode);
+  if(!s)return;
+  const photos=getPhotos(s.kode,3);
+  const rank=RANK_MAP[s.kode]||"-";
+  const tier=getTier(Number(s.o2_kg_per_pohon_th)||0);
+  const rhoSrc=s.rho_sumber||"GWDD v1 (Zanne dkk., 2009)";
+  const dbhSrc=s.dbh_sumber||"asumsi tipikal";
+  const riapSrc=s.riap_sumber||"Estimasi kelas pertumbuhan";
+
+  $("spModalBox").innerHTML=`
+    <div class="modal-head">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+          <span class="tier-badge ${tier.cls}">${tier.label} • Peringkat #${rank} dari ${SP.length}</span>
+          <span class="sp-o2-badge">${nf(s.o2_kg_per_pohon_th,1)} kg O₂ / pohon / th</span>
+        </div>
+        <h2 id="spModalTitle">${s.nama_lokal}</h2>
+        <i class="sp-latin">${s.kode} • ${s.nama_ilmiah}</i>
+      </div>
+      <button type="button" class="modal-close" aria-label="Tutup" onclick="closeSpModal()">×</button>
+    </div>
+
+    <div class="modal-photos">
+      ${photos.length ? photos.map((u,idx)=>`
+        <figure class="modal-photo-card">
+          <img src="${u}" alt="Contoh foto ${idx+1} pohon ${s.nama_lokal}" onclick="zoomImg('${u}')" onerror="this.style.opacity='.25'">
+          <figcaption>Contoh Foto ${idx+1} (${s.nama_lokal})</figcaption>
+        </figure>
+      `).join("") : `<div class="sp-thumbs-empty">Belum ada contoh foto di folder <code>data/processed/images/train/${s.kode}/</code>.</div>`}
+    </div>
+    ${photos.length?`<p class="mu" style="margin:-10px 0 18px;font-size:13px">Klik foto untuk memperbesar tampilan agar lebih mudah mengenali ciri pohon, daun, bunga, atau batangnya saat survei lapangan.</p>`:""}
+
+    <div class="modal-summary-grid">
+      <div class="modal-stat"><span>Produksi O₂ / Pohon</span><b>${nf(s.o2_kg_per_pohon_th,1)} kg/th</b></div>
+      <div class="modal-stat"><span>Total O₂ di UNESA</span><b>${nf(s.o2_total_kg_th,1)} kg/th</b></div>
+      <div class="modal-stat"><span>Kerapatan Kayu (ρ)</span><b>${nf(s.rho_g_cm3,3)} g/cm³</b></div>
+      <div class="modal-stat"><span>DBH Tipikal (D)</span><b>${nf(s.dbh_tipikal_cm,1)} cm</b></div>
+      <div class="modal-stat"><span>Riap Diameter (ΔD)</span><b>${nf(s.tambah_dbh_cm_th,2)} cm/th</b></div>
+      <div class="modal-stat"><span>Populasi UNESA (n)</span><b>${s.jumlah_pohon_unesa} pohon</b></div>
+    </div>
+
+    <div class="modal-guide">
+      <b class="title">Penjelasan &amp; Rekomendasi Penanaman</b>
+      Berdasarkan parameter standar pada sistem ini, satu pohon <b>${s.nama_lokal}</b> (<em>${s.nama_ilmiah}</em>) diperkirakan menghasilkan <b>${nf(s.o2_kg_per_pohon_th,1)} kg oksigen bersih per tahun</b> (peringkat <b>#${rank}</b> dari ${SP.length} spesies yang dibandingkan). Dengan <b>${s.jumlah_pohon_unesa} pohon</b> yang tercatat di Hutan UNESA, total sumbangan oksigennya mencapai <b>${nf(s.o2_total_kg_th,1)} kg O₂/tahun</b>. Spesies ini ${tier.note}
+    </div>
+
+    <div class="modal-refs">
+      <div><b>Sumber kerapatan kayu (ρ):</b> ${rhoSrc}</div>
+      <div><b>Sumber diameter (DBH):</b> ${dbhSrc}</div>
+      <div><b>Sumber riap pertumbuhan (ΔD):</b> ${riapSrc}</div>
+      <div><b>Rujukan rumus alometrik:</b> Chave dkk. (2014), <em>Global Change Biology</em> 20(10):3177–3190; IPCC (2003), <em>GPG for LULUCF</em>; IPCC (2006), Vol. 4 Tabel 4.3; Nowak, Hoehn, &amp; Crane (2007), <em>Arboriculture &amp; Urban Forestry</em> 33(3):220–226.</div>
+    </div>`;
+
+  $("spModal").hidden=false;
+  document.body.style.overflow="hidden";
+}
+
+function closeSpModal(){
+  $("spModal").hidden=true;
+  document.body.style.overflow="";
+}
+
+$("spModal").addEventListener("click",e=>{if(e.target===$("spModal"))closeSpModal();});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(!$("lightbox").hidden)$("lightbox").hidden=true;
+    else if(!$("spModal").hidden)closeSpModal();
+  }
+});
+
+function drawSp(){
+  const rawQ=($("spSearch")&&$("spSearch").value)||"";
+  const hasQ=rawQ.trim().length>0;
+  if($("btnResetSearch"))$("btnResetSearch").hidden=!hasQ;
+
+  const filtered=SP.filter(s=>matchSpecies(s,rawQ));
+
+  if($("spCountInfo")){
+    $("spCountInfo").textContent = hasQ
+      ? `Menampilkan ${filtered.length} dari ${SP.length} spesies untuk "${rawQ.trim()}"`
+      : `Menampilkan ${filtered.length} spesies`;
+  }
+
+  $("spCards").innerHTML=filtered.map(s=>{
+    const photos=getPhotos(s.kode,3);
+    const tier=getTier(Number(s.o2_kg_per_pohon_th)||0);
+    const rank=RANK_MAP[s.kode]||"-";
+    const rhoSrc=s.rho_sumber||"GWDD v1 (Zanne dkk., 2009)";
+    const dbhSrc=s.dbh_sumber||"asumsi tipikal";
+    const riapSrc=s.riap_sumber||"Estimasi kelas pertumbuhan";
+    return `<article class="sp-card" tabindex="0" role="button" aria-label="Lihat 3 foto dan detail ${s.nama_lokal}" onclick="openSpModal('${s.kode}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSpModal('${s.kode}')}">
+      <div class="sp-card-head">
+        <div>
+          <b>${s.nama_lokal}</b>
+          <i class="sp-latin">${s.kode} • ${s.nama_ilmiah}</i>
+        </div>
+        <span class="sp-o2-badge">${nf(s.o2_kg_per_pohon_th,1)} kg O₂/th</span>
+      </div>
+      <div class="sp-thumbs">
+        ${photos.length
+          ? photos.map((u,idx)=>`<img loading="lazy" src="${u}" alt="${s.nama_lokal} ${idx+1}" onerror="this.style.display='none'">`).join("")
+          : `<div class="sp-thumbs-empty">Belum ada contoh foto di dataset train (${s.kode})</div>`}
+      </div>
+      <div class="sp-desc">
+        Pohon <b>${s.nama_lokal}</b> menghasilkan <b>${nf(s.o2_kg_per_pohon_th,1)} kg O₂/tahun</b> per pohon (peringkat <b>#${rank}</b>). Dengan total <b>${s.jumlah_pohon_unesa} pohon</b> di Hutan UNESA, kontribusinya mencapai <b>${nf(s.o2_total_kg_th,1)} kg O₂/tahun</b>.
+      </div>
+      <div class="sp-stats">
+        <div><span>Kerapatan Kayu (ρ)</span><b>${nf(s.rho_g_cm3,3)} g/cm³</b></div>
+        <div><span>DBH Tipikal (D)</span><b>${nf(s.dbh_tipikal_cm,1)} cm</b></div>
+        <div><span>Riap Diameter (ΔD)</span><b>${nf(s.tambah_dbh_cm_th,2)} cm/th</b></div>
+        <div><span>Populasi UNESA (n)</span><b>${s.jumlah_pohon_unesa} pohon</b></div>
+      </div>
+      <div class="sp-ref">
+        <div><b>Sumber ρ:</b> ${rhoSrc}</div>
+        <div><b>Sumber DBH:</b> ${dbhSrc}</div>
+        <div><b>Sumber riap ΔD:</b> ${riapSrc}</div>
+      </div>
+      <div class="sp-cta-hint">
+        <span class="tier-badge ${tier.cls}">${tier.label}</span>
+        <span>Klik kartu untuk 3 foto &amp; detail →</span>
+      </div>
+    </article>`;
+  }).join("") || `<div class="empty">Spesies "<b>${rawQ.trim()}</b>" tidak ditemukan. <button class="btn-reset" style="margin-left:8px" onclick="resetSearch()">Tampilkan semua</button></div>`;
+
+  const m=Math.max(...SP.map(s=>s.o2_total_kg_th),1);
+  const rows=[...filtered].sort((a,b)=>sd*(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0));
+  const th=(k,t)=>`<th data-k="${k}" class="s${sk==k?" on":""}">${t}${sk==k?(sd<0?" ↓":" ↑"):""}</th>`;
+  $("sp").innerHTML=`<tr>${th("nama_lokal","Spesies")}${th("rho_g_cm3","ρ (g/cm³)")}${th("dbh_tipikal_cm","DBH (cm)")}${th("tambah_dbh_cm_th","Riap (cm/th)")}${th("o2_kg_per_pohon_th","kg O₂ / Pohon")}${th("jumlah_pohon_unesa","Populasi")}${th("o2_total_kg_th","Total kg O₂ / Tahun")}</tr>`+
+  (rows.length ? rows.map(s=>`<tr title="Klik untuk melihat 3 contoh foto ${s.nama_lokal}" onclick="openSpModal('${s.kode}')">
+    <td><b>${s.nama_lokal}</b><br><i class="mu" style="font-size:13px">${s.nama_ilmiah}</i></td>
+    <td class="n">${nf(s.rho_g_cm3,3)}</td>
+    <td class="n">${nf(s.dbh_tipikal_cm,1)}</td>
+    <td class="n">${nf(s.tambah_dbh_cm_th,2)}</td>
+    <td class="n">${nf(s.o2_kg_per_pohon_th,1)}</td>
+    <td class="n">${s.jumlah_pohon_unesa}</td>
+    <td class="n">${nf(s.o2_total_kg_th,0)}${bar(s.o2_total_kg_th,m,"o")}</td>
+  </tr>`).join("") : `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--mu)">Tidak ada baris yang cocok dengan pencarian "${rawQ.trim()}".</td></tr>`);
+}
+$("sp").onclick=e=>{
+  const h=e.target.closest("th[data-k]");
+  if(!h)return;
+  const k=h.dataset.k;
+  sd=k==sk?-sd:(k=="nama_lokal"?1:-1);
+  sk=k;
+  drawSp();
+};
+
+function drawDs(){
+  const st=D.stats;
+  if(!st){$("ds").innerHTML=empty("Dataset belum dibuat. Jalankan dua perintah ini berurutan:","python scripts/01_download_images.py --per-class 500\npython scripts/02_preprocess.py");return}
+  const pk=Object.entries(st.per_kelas).sort((a,b)=>b[1]-a[1]),mx=(pk[0]&&pk[0][1])||1;
+  $("ds").innerHTML=`<div class="facts"><div><b>${nf(st.total,0)}</b> <span class="mu">Total Gambar</span></div>${Object.entries(st.per_split).map(([k,v])=>`<div><b>${v}</b> <span class="mu">${k}</span></div>`).join("")}${Object.entries(st.per_asal).map(([k,v])=>`<div><b>${v}</b> <span class="mu">foto ${k}</span></div>`).join("")}</div>
+  <p class="mu">Dibuang saat preprocessing: ${Object.entries(st.ditolak).map(([k,v])=>`${k} ${v}`).join(", ")}.</p>
+  <div class="panel" style="margin-top:18px"><h3 style="margin-top:0">Distribusi Gambar per Spesies</h3>${pk.map(([k,v])=>`<div class="drow"><span>${nm(k)}</span>${bar(v,mx)}<em>${v}</em></div>`).join("")}</div>
+  <h3>Contoh Gambar Latih</h3><div class="gal">${Object.entries(D.sample||{}).map(([k,v])=>`<figure class="gcard" onclick="openSpModal('${k}')"><div>${v.map(f=>`<img loading="lazy" src="/img/${k}/${f}" alt="${nm(k)}">`).join("")}</div><figcaption>${nm(k)}</figcaption></figure>`).join("")}</div>`;
+}
+
+function curve(h){
+  const W=640,H=220,p=34,n=h.length,x=i=>p+(W-2*p)*(n>1?i/(n-1):.5),y=v=>H-p-(H-2*p)*v,P=k=>h.map((r,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(r[k]).toFixed(1)).join(""),f=h.findIndex(r=>r.fase==2);
+  return `<svg class="cv" viewBox="0 0 ${W} ${H}"><g stroke="var(--line)" fill="var(--mu)" font-size="11">${[0,.5,1].map(v=>`<line x1="${p}" x2="${W-p}" y1="${y(v)}" y2="${y(v)}"/><text x="2" y="${y(v)+4}" stroke="none">${v*100}%</text>`).join("")}</g>${f>0?`<line x1="${x(f)}" x2="${x(f)}" y1="${p-8}" y2="${H-p}" stroke="var(--mu)" stroke-dasharray="3 3"/><text x="${x(f)+5}" y="${p}" font-size="11" fill="var(--mu)">fase 2</text>`:""}<path d="${P("train_acc")}" fill="none" stroke="var(--bark)" stroke-width="2.5"/><path d="${P("val_acc")}" fill="none" stroke="var(--leaf)" stroke-width="3"/></svg>`;
+}
 
 function drawMd(){
   const m=D.metrics;
@@ -574,17 +1308,51 @@ function drawMd(){
     $("md").innerHTML=empty("Belum ada model terlatih.","python scripts/03_train.py");
     return;
   }
-  let o=`<div class="cmp"><div class="mc"><h3>CNN EfficientNet-B0</h3><div class="big">${pc(m.test_acc)}</div><span class="mu" style="font-size:13px">Akurasi Uji</span><div class="big2">${pc(m.macro_f1)}</div><span class="mu" style="font-size:13px">F1 Makro</span><p class="mu" style="margin-top:12px;font-size:13px">Arsitektur Fine-tuning 2 fase</p></div></div>`;
-  if(D.history&&D.history.length)o+=`<h3>Kurva Pembelajaran CNN</h3><div class="leg"><i class="l1"></i>Validasi<i class="l2"></i>Latih</div>`+curve(D.history);
   const cl=m.classes.map(c=>[c,m.report[c]["f1-score"]]).sort((a,b)=>a[1]-b[1]);
-  o+=`<h3>F1-Score per Spesies (CNN), Terlemah di Atas</h3>`+cl.map(([c,v])=>`<div class="drow"><span>${nm(c)}</span>${bar(v,1,v<.5?"w":"")}<em>${nf(v,2)}</em></div>`).join("");
   const cf=m.confusion,n=cf.length;
-  o+=`<h3>Confusion Matrix (Baris: Aktual, Kolom: Prediksi)</h3><div class="hm" style="grid-template-columns:repeat(${n},1fr)">${cf.map((row,i)=>{const s=row.reduce((a,b)=>a+b,0)||1;return row.map((v,j)=>`<b style="background:${v?`color-mix(in srgb,var(--${i==j?"leaf":"warn"}) ${Math.round(100*v/s)}%,var(--panel))`:"var(--panel)"}" title="${nm(m.classes[i])} → ${nm(m.classes[j])}: ${v}"></b>`).join("")}).join("")}</div>`;
-  $("md").innerHTML=o;
+  $("md").innerHTML=`
+    <div class="md-top-grid">
+      <div class="mc">
+        <h3>CNN EfficientNet-B2 (TTA)</h3>
+        <div class="big">${pc(m.test_acc)}</div>
+        <span class="mu" style="font-size:14px">Akurasi Uji</span>
+        <div class="big2">${pc(m.macro_f1)}</div>
+        <span class="mu" style="font-size:14px">F1 Makro</span>
+        <p class="mu" style="margin-top:14px;font-size:14px">Resolusi 260×260 • Fine-tuning 2 fase</p>
+      </div>
+      ${D.history&&D.history.length?`<div class="cv-card"><h3>Kurva Pembelajaran CNN</h3><div class="leg"><i class="l1"></i>Validasi<i class="l2"></i>Latih</div>${curve(D.history)}</div>`:""}
+    </div>
+    <div class="md-bottom-grid">
+      <div class="panel">
+        <h3 style="margin-top:0">F1-Score per Spesies (CNN), Terlemah di Atas</h3>
+        ${cl.map(([c,v])=>`<div class="drow"><span>${nm(c)}</span>${bar(v,1,v<.5?"w":"")}<em>${nf(v,2)}</em></div>`).join("")}
+      </div>
+      <div class="hm-wrap">
+        <h3>Confusion Matrix (Baris: Aktual, Kolom: Prediksi)</h3>
+        <div class="hm" style="grid-template-columns:repeat(${n},1fr)">${cf.map((row,i)=>{const s=row.reduce((a,b)=>a+b,0)||1;return row.map((v,j)=>`<b style="background:${v?`color-mix(in srgb,var(--${i==j?"leaf":"warn"}) ${Math.round(100*v/s)}%,var(--panel))`:"var(--panel)"}" title="${nm(m.classes[i])} → ${nm(m.classes[j])}: ${v}"></b>`).join("")}).join("")}</div>
+      </div>
+    </div>`;
 }
 
-(async()=>{[SP,D]=await Promise.all([fetch("/api/species").then(r=>r.json()),fetch("/api/dataset").then(r=>r.json())]);
- $("man").innerHTML=SP.map(s=>`<option value="${s.kode}">${s.nama_lokal}</option>`).join("");drawBand();drawSp();drawDs();drawMd()})();
+// Sinkron dengan endpoint app/app.py: /api/species dan /api/dataset
+(async()=>{
+  try{
+    [SP,D]=await Promise.all([
+      fetch("/api/species").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}),
+      fetch("/api/dataset").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+    ]);
+    buildRankMap();
+    $("man").innerHTML=SP.map(s=>`<option value="${s.kode}">${s.nama_lokal} (${s.nama_ilmiah})</option>`).join("");
+    fillDefaultParams();
+    drawBand();
+    drawRecBanner();
+    drawSp();
+    drawDs();
+    drawMd();
+  }catch(e){
+    $("band").innerHTML=`<div class="err">Gagal memuat data dari server (${e.message}). Pastikan python app/app.py berjalan.</div>`;
+  }
+})();
 </script>
 </body>
 </html>

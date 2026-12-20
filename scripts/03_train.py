@@ -1,5 +1,5 @@
-"""Langkah 3 (CPU-Friendly High-Accuracy): EfficientNet-B2 (260x260) + Partial Fine-Tuning + TTA.
-Jalankan: python scripts/03_train.py --epochs1 5 --epochs2 20 --bs 8"""
+"""Langkah 3 (CPU-Friendly High-Accuracy): EfficientNet-B2 (260x260) + Partial Fine-Tuning + TTA (hanya di evaluasi akhir test).
+Jalankan: python scripts/03_train.py --epochs1 5 --epochs2 20 --bs 16"""
 import argparse, gc, json, torch, torch.nn as nn, numpy as np
 from pathlib import Path
 from torchvision import datasets, transforms as T, models
@@ -14,7 +14,7 @@ M.mkdir(exist_ok=True)
 ap = argparse.ArgumentParser()
 ap.add_argument("--epochs1", type=int, default=5)
 ap.add_argument("--epochs2", type=int, default=20)
-ap.add_argument("--bs", type=int, default=8)  # Batch size kecil agar RAM CPU aman
+ap.add_argument("--bs", type=int, default=8)  # Bisa dinaikkan ke 16 jika RAM CPU aman
 a = ap.parse_args()
 
 dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -34,7 +34,7 @@ plain = T.Compose([T.Resize((IMG_SIZE, IMG_SIZE)), T.ToTensor(), norm])
 
 ds = {s: datasets.ImageFolder(D / s, aug if s == "train" else plain) for s in ["train", "val", "test"]}
 
-# WeightedRandomSampler agar kelas S07 (Tabebuya Putih) seimbang dengan kelas mayoritas
+# WeightedRandomSampler agar distribusi kelas seimbang
 train_targets = np.array(ds["train"].targets)
 class_weights = 1.0 / np.bincount(train_targets)
 sample_weights = class_weights[train_targets]
@@ -53,7 +53,7 @@ dl = {
 names = ds["train"].classes
 json.dump(names, open(M / "class_names.json", "w"))
 
-# EfficientNet-B2 hemat RAM di CPU namun jauh lebih akurat dibanding EfficientNet-B0
+# EfficientNet-B2 pretrained ImageNet (bebas data leakage dari model lama)
 net = models.efficientnet_b2(weights=models.EfficientNet_B2_Weights.DEFAULT)
 in_feat = net.classifier[1].in_features
 net.classifier = nn.Sequential(
@@ -79,8 +79,8 @@ def run(split, opt=None):
                 l.backward()
                 opt.step()
             else:
-                # Test-Time Augmentation (asli + flip horizontal)
-                o = (net(x) + net(torch.flip(x, dims=[3]))) / 2.0
+                # Tanpa TTA saat validasi agar tidak menambah beban training di CPU
+                o = net(x)
                 l = lossf(o, y)
             tl += l.item() * len(y)
             tc += (o.argmax(1) == y).sum().item()
@@ -117,6 +117,7 @@ for phase, ep in [(1, a.epochs1), (2, a.epochs2)]:
             best_val_acc = va
             torch.save(net.state_dict(), M / "model.pt")
 
+# Evaluasi akhir pada test set tetap menggunakan TTA (hanya jalan 1x di paling akhir)
 net.load_state_dict(torch.load(M / "model.pt", map_location=dev))
 net.eval()
 ys, ps = [], []

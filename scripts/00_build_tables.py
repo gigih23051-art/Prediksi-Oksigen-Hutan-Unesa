@@ -20,7 +20,7 @@ m["nama_ilmiah"] = m["nama_ilmiah"].where(pd.to_numeric(m["nama_ilmiah"], errors
 m["nama_ilmiah"] = m["nama_ilmiah"].astype("object").where(m["nama_ilmiah"].notna(), None)
 m.to_csv(ROOT / "data/processed/species_master.csv", index=False)
 
-# --- 2. spesies terpilih ---
+# --- 2. spesies terpilih (disinkronkan dengan sheet 'Pohon Hutan Unesa') ---
 # (kode, lokal, ilmiah, rho g/cm3, sumber rho, DBH tipikal cm, sumber DBH, riap DBH cm/th, sumber riap, ID-di-Excel)
 G, H = "GWDD v1 (tingkat spesies)", "GWDD v1 (tingkat genus)"
 UG = "Literatur: UGM, hutan rakyat Karangasem"; LM = "Literatur: ULM, rehabilitasi lahan (rentang 0,48-2,29, diambil tengah)"; ES = "Estimasi kelas pertumbuhan (belum ada data spesies)"
@@ -31,7 +31,7 @@ SELECTED = [
  ("S04","Mangga","Mangifera indica",0.532,G,25,"asumsi",0.8,ES,["HU-02-10"]),
  ("S05","Flamboyan","Delonix regia",0.427,G,35,"asumsi",1.5,ES,["HU-01-01","HU-03-24"]),
  ("S06","Tabebuya Kuning","Handroanthus chrysotrichus",0.798,G,18.5,"survei UNESA",1.0,ES,["HU-02-03"]),
- ("S07","Tabebuya Putih","Tabebuia roseoalba",0.640,G,18,"asumsi",1.0,ES,["HU-02-23"]),
+ ("S07","Tabebuya Putih","Tabebuia heterophylla",0.640,G,18,"asumsi",1.0,ES,["HU-02-04"]),
  ("S08","Akasia Daun Lebar","Acacia auriculiformis",0.626,G,40,"asumsi",1.43,"Literatur: UGM, Acacia sp. (jenis tidak dipastikan)",["HU-01-22"]),
  ("S09","Waru","Hibiscus tiliaceus",0.412,H,20,"asumsi",1.5,ES,["HU-02-17"]),
  ("S10","Bintaro","Cerbera manghas",0.357,G,11.8,"survei UNESA",1.0,ES,["HU-02-01"]),
@@ -66,4 +66,5 @@ for k, lokal, ilm, rho, rs, d, src, dd, rsrc, ids in SELECTED:
                      jumlah_pohon_unesa=n, o2_total_kg_th=round(o2 * n, 1), id_excel=";".join(ids)))
 out = pd.DataFrame(rows); out.to_csv(ROOT / "data/processed/species_selected.csv", index=False)
 print(out[["kode", "nama_lokal", "rho_g_cm3", "o2_kg_per_pohon_th", "jumlah_pohon_unesa", "o2_total_kg_th"]].to_string(index=False))
+print("TOTAL POHON 25 spesies terpilih:", int(out.jumlah_pohon_unesa.sum()))
 print("TOTAL O2 spesies terpilih (kg/th):", round(out.o2_total_kg_th.sum(), 1))

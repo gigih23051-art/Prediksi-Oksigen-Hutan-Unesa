@@ -22,3 +22,4 @@ models/runs/
 .DS_Store
 Thumbs.db
 "@ | Out-File -Encoding ascii .gitignore
+data/images_quarantine/

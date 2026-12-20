@@ -81,7 +81,7 @@ Data dasar berasal dari survei pemetaan vegetasi Hutan UNESA (\`Pemetaan_Pohon_H
 | **S14** | Sengon | *Falcataria moluccana* | \`HU-03-10\` | 0,419 | GWDD v1 (genus) | 25,0 | Asumsi | 1,67 | Literatur UGM (hutan rakyat) |
 | **S15** | Juwet | *Syzygium cumini* | \`HU-04-01;HU-04-03\` | 0,631 | GWDD v1 (spesies) | 26,8 | Survei UNESA | 1,00 | Estimasi kelas pertumbuhan |
 | **S16** | Kepuh | *Sterculia foetida* | \`HU-03-05;HU-04-07\` | 0,488 | GWDD v1 (spesies) | 25,0 | Asumsi | 1,50 | Estimasi kelas pertumbuhan |
-| **S17** | Putut | *Bruguiera gymnorhiza* | \`HU-03-01\` | 0,746 | GWDD v1 (spesies) | 12,0 | Asumsi | 0,50 | Estimasi kelas pertumbuhan |
+| **S17** | putat | *Bruguiera gymnorhiza* | \`HU-03-01\` | 0,746 | GWDD v1 (spesies) | 12,0 | Asumsi | 0,50 | Estimasi kelas pertumbuhan |
 | **S18** | Jati | *Tectona grandis* | \`HU-01-06\` | 0,568 | GWDD v1 (spesies) | 25,0 | Asumsi | 1,04 | Literatur UGM (hutan rakyat) |
 | **S19** | Beringin | *Ficus benjamina* | \`HU-02-07\` | 0,487 | GWDD v1 (spesies) | 40,0 | Asumsi | 1,20 | Estimasi kelas pertumbuhan |
 | **S20** | Kapuk Randu | *Ceiba pentandra* | \`HU-04-04\` | 0,309 | GWDD v1 (spesies) | 40,0 | Asumsi | 2,50 | Estimasi kelas pertumbuhan |

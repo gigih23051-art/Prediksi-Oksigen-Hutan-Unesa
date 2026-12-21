@@ -1,10 +1,10 @@
-# 🌳 Sistem Prediksi Jenis Pohon & Estimasi Produksi Oksigen Tahunan — Hutan Kampus UNESA
+# 🌳 Sistem Klasifikasi Jenis Pohon & Estimasi Produksi Oksigen Tahunan — Hutan Kampus UNESA
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B2-ee4c2c?logo=pytorch)
 ![Flask](https://img.shields.io/badge/Framework-Flask_Web_App-000000?logo=flask)
-![Test Accuracy](https://img.shields.io/badge/Test_Accuracy_(TTA)-77.9%25-brightgreen)
-![Macro F1](https://img.shields.io/badge/Macro_F1--Score-77.9%25-brightgreen)
+![Test Accuracy](https://img.shields.io/badge/Test_Accuracy_(TTA)-77.85%25-brightgreen)
+![Macro F1](https://img.shields.io/badge/Macro_F1--Score-77.89%25-brightgreen)
 
 Sistem berbasis *Deep Learning* (*Computer Vision*) dan pemodelan alometrik ekologis untuk **mengidentifikasi 25 spesies pohon dari citra foto lapangan** menggunakan arsitektur **CNN EfficientNet-B2 + Test-Time Augmentation (TTA)**, kemudian menghitung **estimasi biomassa, serapan karbon ($\Delta C$), dan produksi oksigen bersih tahunan ($O_2$)** pada tingkat individu pohon maupun keseluruhan **496 pohon dari 25 spesies terpilih** (bagian dari populasi **971 pohon** di Hutan Kampus Universitas Negeri Surabaya / UNESA).
 
@@ -49,8 +49,8 @@ Aplikasi web dibangun menggunakan **Flask** dengan antarmuka responsif (*light/d
   - Mode **Hitung Manual Tanpa Model** untuk memilih spesies secara langsung dari daftar *dropdown* dan menghitung estimasi oksigennya.
   - Menampilkan *confidence ring*, 3 tebakan spesies teratas beserta bilah probabilitas, estimasi $\text{kg } O_2/\text{pohon/tahun}$, jumlah pohon spesies tersebut di Hutan UNESA, serta kontribusi totalnya (tanpa kutipan teknis pada kartu hasil agar tampilan tetap bersih).
 - **Tab Spesies & $O_2$:** Tabel interaktif 25 spesies yang dapat diurutkan (*sortable*) berdasarkan nama lokal, produksi $O_2$ per pohon, jumlah populasi di UNESA, maupun total $O_2$ tahunan, lengkap dengan label sumber data DBH (`Survei` vs `Asumsi`).
-- **Tab Dataset Latih:** Menampilkan total citra bersih, pembagian *split* (`train`/`val`/`test`), jumlah citra yang ditolak saat penyaringan (`rusak`, `kecil`, `blur`, `duplikat`), grafik batang distribusi citra per kelas, serta galeri contoh gambar latih tiap spesies yang tampil dinamis.
-- **Tab Evaluasi Model:** Menampilkan kartu ringkasan akurasi uji (**77,17%**) dan F1 makro (**77,06%**), grafik kurva pembelajaran (*train accuracy* vs *validation accuracy* lintas Fase 1 dan Fase 2), peringkat F1-Score seluruh 25 spesies, serta *heatmap* **Confusion Matrix** interaktif.
+- **Tab Dataset Latih:** Menampilkan total citra bersih, pembagian *split* (`train`/`val`/`test`), jumlah citra yang ditolak saat penyaringan (`rusak`, `kecil`, `blur`, `duplikat`), grafik batang distribusi citra per kelas, serta galeri contoh gambar latih tiap spesies yang tampil dinamis. *(Catatan: pada repositori GitHub, folder gambar dikecualikan melalui `.gitignore` sehingga galeri lokal hanya muncul setelah data gambar tersedia.)*
+- **Tab Evaluasi Model:** Menampilkan kartu ringkasan akurasi uji (**77,85%**) dan F1 makro (**77,89%**), grafik kurva pembelajaran (*train accuracy* vs *validation accuracy* lintas Fase 1 dan Fase 2), peringkat F1-Score seluruh 25 spesies, serta *heatmap* **Confusion Matrix** interaktif.
 
 ### B. Halaman Kalkulator Oksigen (`/kalkulator` — `app/templates/kalkulator.html`)
 - Simulasi perhitungan oksigen untuk satu individu pohon, kombinasi beberapa pohon, maupun agregat seluruh populasi Hutan UNESA.
@@ -133,7 +133,7 @@ Total populasi 25 spesies terpilih: **496 pohon** | Total estimasi $O_2$: **42.0
 |---|---|---|---|---|---|---|
 | **Baseline Awal** | EfficientNet-B0 (224×224) | 250 foto/kelas, standar | — | 64,90% | 65,10% | Kurang optimal mengenali tekstur daun halus & kelas minoritas |
 | **Iterasi 2** | EfficientNet-B0 (224×224) | 500 foto/kelas, fine-tuning | — | 71,50% | 71,20% | Terjadi *overfitting* (`train_acc` jauh melampaui `val_acc`) |
-| **Model Final** | **EfficientNet-B2 (260×260)** | **iNat + GBIF (1 foto/obs), `WeightedRandomSampler`, `TrivialAugmentWide`, `RandomErasing`, 2-Phase Fine-Tuning + TTA** | **77,90%** *(Fase 2 Ep 17)* | **77,17%** | **77,06%** | **Konvergen stabil tanpa *overfitting* (`train_acc` 80,2% vs `val_acc` 77,9% pada ep 17); seluruh 25 kelas seimbang** |
+| **Model Final** | **EfficientNet-B2 (260×260)** | **iNat + GBIF (1 foto/obs), `WeightedRandomSampler`, `TrivialAugmentWide`, `RandomErasing`, 2-Phase Fine-Tuning + TTA** | **77,90%** *(Fase 2 Ep 17)* | **77,85%** | **77,89%** | **Konvergen stabil tanpa *overfitting* (`train_acc` 80,2% vs `val_acc` 77,9% pada ep 17); seluruh 25 kelas seimbang** |
 
 ---
 
@@ -206,6 +206,9 @@ python scripts/02a_clean_dataset.py
 
 # 5. Latih model EfficientNet-B2 (5 epoch Fase 1 + 20 epoch Fase 2, batch size 8)
 python scripts/03_train.py --epochs1 5 --epochs2 20 --bs 8
+
+# 6. (Opsional) Fine-tuning lanjutan tahap 3 pada dataset yang telah dibersihkan
+python scripts/03b_finetune_stage3.py
 ```
 
 ### Langkah 3: Menjalankan Aplikasi Web Lokal
@@ -215,6 +218,8 @@ python app/app.py
 Buka peramban dan kunjungi:
 - **Halaman Utama & Dashboard:** `http://127.0.0.1:5000`
 - **Kalkulator Oksigen Alometrik:** `http://127.0.0.1:5000/kalkulator`
+
+*(Catatan: Untuk deployment ke server publik/produksi, jalankan aplikasi menggunakan server WSGI seperti Gunicorn daripada server pengembangan bawaan Flask.)*
 
 ### Langkah 4: Pengujian Batch Foto Lapangan Baru
 Susun foto lapangan ke dalam sub-folder berdasarkan kode spesies (contoh: `data/uji_lapangan/S01/foto1.jpg`, `data/uji_lapangan/S06/foto2.jpg`), lalu jalankan:
@@ -264,7 +269,7 @@ Perhitungan oksigen bersih tahunan ($\text{kg } O_2/\text{pohon/tahun}$) diimple
 - **Dataset Citra:** Diunduh melalui API resmi [iNaturalist](https://www.inaturalist.org) dan [GBIF](https://www.gbif.org) hanya pada observasi berlisensi Creative Commons terbuka. Seluruh kredit fotografer, jenis lisensi, dan tautan observasi asal dicatat di `data/processed/attribution.csv`. Berkas gambar mentah, olahan, maupun karantina tidak disertakan di repositori ini.
 
 ### Keterbatasan Sistem
-1. **Variasi Sudut Pengambilan Gambar:** Dataset *crowdsourced* memuat beragam perspektif (siluet pohon utuh jarak jauh, daun majemuk, bunga, maupun kulit batang), sehingga spesies dengan morfologi daun serupa masih berpotensi tertukar (akurasi uji **77,17%**).
+1. **Variasi Sudut Pengambilan Gambar:** Dataset *crowdsourced* memuat beragam perspektif (siluet pohon utuh jarak jauh, daun majemuk, bunga, maupun kulit batang), sehingga spesies dengan morfologi daun serupa masih berpotensi tertukar (akurasi uji **77,85%**).
 2. **Estimasi Riap Diameter ($\Delta D$) & Kerapatan Kayu ($\rho$):** Sebagian besar spesies belum memiliki data pengukuran riap diameter multi-tahun spesifik lingkungan kampus sehingga masih menggunakan estimasi kelas pertumbuhan literatur.
 3. **Oksigen Bersih vs Fotosintesis Bruto:** Nilai keluaran merepresentasikan **estimasi** produksi oksigen **bersih** dari akumulasi biomassa tahunan (*net oxygen production*), bukan laju pelepasan oksigen fotosintesis kotor sesaat.
 4. **Kalibrasi Alometrik Perkotaan:** Persamaan alometrik hutan tropis alami dapat memberikan estimasi biomassa yang lebih tinggi dibandingkan pohon yang tumbuh di lanskap perkotaan/kampus terbuka.

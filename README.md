@@ -3,8 +3,8 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B2-ee4c2c?logo=pytorch)
 ![Flask](https://img.shields.io/badge/Framework-Flask_Web_App-000000?logo=flask)
-![Test Accuracy](https://img.shields.io/badge/Test_Accuracy_(TTA)-77.17%25-brightgreen)
-![Macro F1](https://img.shields.io/badge/Macro_F1--Score-77.06%25-brightgreen)
+![Test Accuracy](https://img.shields.io/badge/Test_Accuracy_(TTA)-77.9%25-brightgreen)
+![Macro F1](https://img.shields.io/badge/Macro_F1--Score-77.9%25-brightgreen)
 
 Sistem berbasis *Deep Learning* (*Computer Vision*) dan pemodelan alometrik ekologis untuk **mengidentifikasi 25 spesies pohon dari citra foto lapangan** menggunakan arsitektur **CNN EfficientNet-B2 + Test-Time Augmentation (TTA)**, kemudian menghitung **estimasi biomassa, serapan karbon ($\Delta C$), dan produksi oksigen bersih tahunan ($O_2$)** pada tingkat individu pohon maupun keseluruhan **496 pohon dari 25 spesies terpilih** (bagian dari populasi **971 pohon** di Hutan Kampus Universitas Negeri Surabaya / UNESA).
 

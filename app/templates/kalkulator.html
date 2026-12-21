@@ -1,51 +1,494 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kalkulator Oksigen UNESA</title><style>
-:root{--paper:#eef3ec;--panel:#f9fcf8;--ink:#142419;--mu:#586b5e;--line:#ced9ce;--leaf:#1f6b4a;--o2:#0d788b;--bark:#8c5828;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--paper:#0b120e;--panel:#121b15;--ink:#e5efe7;--mu:#8ea193;--line:#243329;--leaf:#68c99b;--o2:#4ec5d8;--bark:#d69d5c}}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Bahnschrift","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1060px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 60px}a{color:var(--leaf);font-weight:600;text-decoration:none}
-h1{font-size:26px;margin:10px 0 4px}h2{font-size:17px;margin:26px 0 10px}.mu{color:var(--mu)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
-.seg{display:flex;gap:4px;margin:18px 0;flex-wrap:wrap}.seg button{font:inherit;cursor:pointer;padding:9px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px}.seg button.on{background:var(--leaf);color:var(--paper);border-color:var(--leaf);font-weight:700}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>div{flex:1 1 150px}label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
-input,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
-button.b{font:inherit;cursor:pointer;background:var(--leaf);color:var(--paper);border:0;border-radius:6px;padding:9px 14px;font-weight:700}button.g{background:transparent;color:var(--leaf);border:1px solid var(--leaf)}
-table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--mu);text-transform:uppercase}td.n,th.n{text-align:right}
-.big{font-size:34px;font-weight:800;color:var(--o2);line-height:1.1}.step{display:grid;grid-template-columns:34px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.step b.i{color:var(--leaf)}
-code{font:13px Consolas,monospace;background:var(--paper);padding:2px 6px;border-radius:4px;border:1px solid var(--line)}.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--bark);color:var(--bark);white-space:nowrap}.tag.ok{border-color:var(--leaf);color:var(--leaf)}
-.tw{overflow-x:auto}.note{border-left:3px solid var(--bark);padding:8px 14px;margin-top:14px;color:var(--mu);background:var(--panel)}
-</style></head><body><main>
-<a href="/">← Kembali ke dashboard</a><h1>Kalkulator Oksigen Pohon</h1><div class="mu">Oksigen bersih dari pertumbuhan biomassa, per pohon per tahun dan total per tahun.</div>
-<div class="seg" id="seg"><button class="on" data-m="1">Satu pohon</button><button data-m="2">Beberapa pohon</button><button data-m="3">Seluruh Hutan UNESA</button></div>
-<section id="m1" class="panel"><div class="row"><div><label for="s1">Spesies</label><select id="s1"></select></div><div><label for="d1">DBH (cm)</label><input id="d1" type="number" step="0.1" min="1"></div><div><label for="g1">Riap DBH (cm/tahun)</label><input id="g1" type="number" step="0.01" min="0"></div></div><div id="r1"></div></section>
-<section id="m2" class="panel" hidden><div class="tw"><table><thead><tr><th>Spesies</th><th class="n">DBH (cm)</th><th class="n">Jumlah pohon</th><th class="n">kg O₂/pohon/tahun</th><th class="n">Subtotal kg O₂/tahun</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-<p><button class="b g" onclick="addRow()">+ Tambah pohon</button> <span class="mu">Kosongkan DBH untuk memakai DBH tipikal spesies.</span></p><div id="r2"></div></section>
-<section id="m3" class="panel" hidden><div id="r3"></div></section>
-<h2>Rumus perhitungan</h2><div class="panel">
-<div class="step"><b class="i">1</b><div>Biomassa atas tanah (kg) <code>AGB = exp(−1,803 + 0,976 ln ρ + 2,673 ln D − 0,0299 (ln D)²)</code></div><span class="tag ok">Chave dkk. (2014), Glob. Change Biol. 20(10)</span></div>
-<div class="step"><b class="i">2</b><div>Pertumbuhan setahun <code>ΔAGB = AGB(D + ΔD) − AGB(D)</code></div><span class="tag">ΔD = riap diameter</span></div>
-<div class="step"><b class="i">3</b><div>Tambah akar <code>ΔB = ΔAGB × (1 + 0,24)</code></div><span class="tag ok">IPCC GPG LULUCF T3A.1.8, hutan lembab primer tropis</span></div>
-<div class="step"><b class="i">4</b><div>Karbon <code>ΔC = ΔB × 0,47</code></div><span class="tag ok">IPCC (2006) Vol.4 T4.3</span></div>
-<div class="step"><b class="i">5</b><div>Oksigen bersih <code>O₂ = ΔC × 32/12</code></div><span class="tag ok">Nowak dkk. (2007), Arbor. Urban For. 33(3)</span></div>
-<div class="step" style="border:0"><b class="i">6</b><div>Total <code>O₂ total = Σ (O₂ per pohon × jumlah pohon)</code></div><span class="tag">Jumlah dari survei UNESA</span></div>
-<p class="mu">ρ = berat jenis kayu (g/cm³) dari Global Wood Density Database (Zanne dkk. 2009; Fischer dkk. 2026 untuk v.2). D = diameter setinggi dada (DBH). Tabel parameter dan sumbernya ada di bawah.</p>
-<div class="note">Hasil adalah estimasi bersih (pertambahan biomassa), bukan produksi bruto fotosintesis. Label "estimasi" berarti belum ada data riap atau DBH khusus spesies itu. Ukur DBH di lapangan untuk hasil yang lebih akurat.</div></div>
-<h2>Parameter dan sumber per spesies</h2><div class="panel tw"><table id="par"></table></div></main>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkulator Oksigen UNESA</title>
+<style>
+:root{
+  --paper:#eef3ec;--panel:#f9fcf8;--panel-2:#e5ede4;--ink:#142419;--mu:#586b5e;
+  --line:#c8d5c8;--leaf:#1f6b4a;--o2:#0d788b;--bark:#8c5828;
+  color-scheme:light dark
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --paper:#0b120e;--panel:#121b15;--panel-2:#0e1611;--ink:#e8f1ea;--mu:#94a89a;
+    --line:#243429;--leaf:#68c99b;--o2:#4ec5d8;--bark:#d69d5c
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums
+}
+main{max-width:1140px;margin:0 auto;padding:26px clamp(16px,4vw,40px) 64px}
+a{color:var(--leaf);font-weight:600;text-decoration:none}
+h1{font-size:26px;margin:10px 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:28px 0 12px}
+.mu{color:var(--mu)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+
+/* Tab Mode */
+.seg{display:flex;gap:8px;margin:18px 0 16px;flex-wrap:wrap}
+.seg button{
+  font:inherit;cursor:pointer;padding:9px 18px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);border-radius:9px;transition:.15s
+}
+.seg button:hover{border-color:var(--leaf)}
+.seg button.on{background:var(--leaf);color:var(--paper);border-color:var(--leaf);font-weight:700}
+
+/* Input Bar */
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+label{display:block;font-size:12.5px;color:var(--mu);margin-bottom:5px;font-weight:600}
+input,select{
+  font:inherit;color:inherit;background:var(--panel-2);border:1px solid var(--line);
+  border-radius:8px;padding:10px 12px;width:100%
+}
+input:focus,select:focus{outline:none;border-color:var(--leaf)}
+button.b{
+  font:inherit;cursor:pointer;background:var(--leaf);color:var(--paper);
+  border:0;border-radius:8px;padding:9px 14px;font-weight:700
+}
+button.g{background:transparent;color:var(--leaf);border:1px solid var(--leaf)}
+
+/* Hero Hasil O2 Besar (Tanpa Nomor) */
+.result-hero{
+  margin-top:20px;
+  padding:18px 20px;
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-left:4px solid var(--o2);
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap
+}
+.result-hero .sp-name{font-size:14px;color:var(--ink);font-weight:600;margin-bottom:2px}
+.result-hero .sp-name i{color:var(--mu);font-weight:400;margin-left:4px}
+.big{font-size:36px;font-weight:800;color:var(--o2);line-height:1.1;letter-spacing:-.02em}
+.big span{font-size:16px;font-weight:500;color:var(--mu);margin-left:4px}
+.result-hero .sub{font-size:13px;color:var(--mu);margin-top:4px}
+.param-pill{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px 14px;
+  text-align:right;
+  min-width:220px
+}
+.param-pill span{display:block;font-size:11.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}
+.param-pill b{display:block;font-size:14px;color:var(--ink);margin-top:2px}
+
+/* Grid 5 Kartu Sejajar & Solid (Bernomor 1–5) */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:12px;
+  margin-top:14px
+}
+.kpi{
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-top:3px solid var(--leaf);
+  border-radius:10px;
+  padding:13px 14px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-height:98px
+}
+.kpi.tot{border-top-color:var(--bark)}
+.kpi span{display:block;font-size:12px;color:var(--mu);font-weight:600;line-height:1.3}
+.kpi b{display:block;font-size:17px;color:var(--ink);margin:6px 0 4px;line-height:1.2}
+.kpi.tot b{color:var(--bark)}
+.kpi small{display:block;font-size:11.5px;color:var(--mu);line-height:1.35}
+
+/* Rincian Solid (1–5 Bernomor + O2 Highlight Tanpa Nomor) */
+.calc-box{
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-radius:12px;
+  margin-top:14px;
+  overflow:hidden
+}
+.calc-step{
+  display:grid;
+  grid-template-columns:30px 1fr auto;
+  gap:12px;
+  align-items:center;
+  padding:12px 18px;
+  border-bottom:1px solid var(--line)
+}
+.calc-step:last-child{border-bottom:none}
+.calc-num{
+  width:24px;height:24px;border-radius:6px;
+  background:color-mix(in srgb,var(--leaf) 16%,transparent);
+  color:var(--leaf);font-size:12.5px;font-weight:800;
+  display:grid;place-items:center
+}
+.calc-step-label{color:var(--ink);font-weight:600;font-size:14px}
+.calc-step-label .eq{
+  display:block;font-family:Consolas,"Courier New",monospace;
+  font-size:12.5px;color:var(--leaf);font-weight:400;margin-top:2px
+}
+.calc-step-label .desc{
+  display:block;font-size:12.5px;color:var(--mu);font-weight:400;margin-top:2px;line-height:1.35
+}
+.calc-step>b{color:var(--ink);text-align:right;white-space:nowrap;font-size:14.5px}
+
+/* Baris Oksigen Tanpa Nomor */
+.calc-step.o2-row{
+  grid-template-columns:1fr auto;
+  background:color-mix(in srgb,var(--o2) 10%,var(--panel-2));
+  border-left:4px solid var(--o2);
+  padding-left:14px
+}
+.calc-step.o2-row .calc-step-label{color:var(--o2)}
+.calc-step.o2-row .calc-step-label .eq{color:var(--o2)}
+.calc-step.o2-row>b{color:var(--o2);font-size:15.5px}
+
+/* Tabel & Komponen Pendukung */
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tw{overflow-x:auto}
+.note{border-left:3px solid var(--bark);padding:10px 14px;margin-top:14px;color:var(--mu);background:var(--panel-2);border-radius:6px;font-size:13.5px}
+code{font:13px Consolas,monospace;background:var(--panel-2);padding:2px 6px;border-radius:4px;border:1px solid var(--line)}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--bark);color:var(--bark);white-space:nowrap}
+.tag.ok{border-color:var(--leaf);color:var(--leaf)}
+.step{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.step b.i{color:var(--leaf)}
+
+@media(max-width:960px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi.tot{grid-column:span 2}
+  .param-pill{text-align:left;width:100%}
+}
+@media(max-width:640px){
+  .row{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr}
+  .kpi.tot{grid-column:span 1}
+  .calc-step{grid-template-columns:26px 1fr;gap:8px}
+  .calc-step>b{grid-column:2;text-align:left}
+  .calc-step.o2-row{grid-template-columns:1fr}
+  .calc-step.o2-row>b{grid-column:1;text-align:left}
+  .step{grid-template-columns:24px 1fr}
+  .step .tag{grid-column:2;justify-self:start}
+}
+</style>
+</head>
+<body>
+<main>
+  <a href="/">← Kembali ke dashboard</a>
+  <h1>Kalkulator Oksigen Pohon</h1>
+  <div class="mu">Estimasi oksigen bersih tahunan lengkap dengan rincian biomassa, karbon, dan total populasi.</div>
+
+  <div class="seg" id="seg">
+    <button class="on" data-m="1">Satu pohon</button>
+    <button data-m="2">Beberapa pohon</button>
+    <button data-m="3">Seluruh Hutan UNESA</button>
+  </div>
+
+  <!-- MODE 1: SATU POHON -->
+  <section id="m1" class="panel">
+    <div class="row">
+      <div><label for="s1">Spesies</label><select id="s1"></select></div>
+      <div><label for="d1">DBH (cm)</label><input id="d1" type="number" step="0.1" min="1"></div>
+      <div><label for="g1">Riap DBH (cm/tahun)</label><input id="g1" type="number" step="0.01" min="0"></div>
+    </div>
+    <div id="r1"></div>
+  </section>
+
+  <!-- MODE 2: BEBERAPA POHON -->
+  <section id="m2" class="panel" hidden>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>Spesies</th>
+            <th class="n">DBH (cm)</th>
+            <th class="n">Jumlah pohon</th>
+            <th class="n">kg O₂/pohon/th</th>
+            <th class="n">Subtotal kg O₂/th</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p style="margin:12px 0 4px">
+      <button class="b g" onclick="addRow()">+ Tambah pohon</button>
+      <span class="mu" style="margin-left:8px;font-size:13.5px">Kosongkan DBH untuk memakai DBH tipikal spesies.</span>
+    </p>
+    <div id="r2"></div>
+  </section>
+
+  <!-- MODE 3: SELURUH HUTAN UNESA -->
+  <section id="m3" class="panel" hidden>
+    <div id="r3"></div>
+  </section>
+
+  <h2>Rumus perhitungan</h2>
+  <div class="panel">
+    <div class="step"><b class="i">1</b><div>Biomassa atas tanah (kg) <code>AGB = exp(−1,803 + 0,976 ln ρ + 2,673 ln D − 0,0299 (ln D)²)</code></div><span class="tag ok">Chave dkk. (2014), Glob. Change Biol. 20(10)</span></div>
+    <div class="step"><b class="i">2</b><div>Pertumbuhan setahun <code>ΔAGB = AGB(D + ΔD) − AGB(D)</code></div><span class="tag">ΔD = riap diameter</span></div>
+    <div class="step"><b class="i">3</b><div>Tambah akar <code>ΔB = ΔAGB × (1 + 0,24)</code></div><span class="tag ok">IPCC GPG LULUCF T3A.1.8, hutan lembab primer tropis</span></div>
+    <div class="step"><b class="i">4</b><div>Karbon <code>ΔC = ΔB × 0,47</code></div><span class="tag ok">IPCC (2006) Vol.4 T4.3</span></div>
+    <div class="step"><b class="i">5</b><div>Total <code>O₂ total = Σ (O₂ per pohon × jumlah pohon)</code></div><span class="tag">Jumlah dari survei UNESA</span></div>
+    <div class="step" style="border:0"><b class="i">O₂</b><div>Oksigen bersih <code>O₂ = ΔC × 32/12</code></div><span class="tag ok">Nowak dkk. (2007), Arbor. Urban For. 33(3)</span></div>
+    <div class="note">Hasil adalah estimasi bersih (pertambahan biomassa), bukan produksi bruto fotosintesis. Label "estimasi" berarti belum ada data riap atau DBH khusus spesies itu. Ukur DBH di lapangan untuk hasil yang lebih akurat.</div>
+  </div>
+
+  <h2>Parameter dan sumber per spesies</h2>
+  <div class="panel tw"><table id="par"></table></div>
+</main>
+
 <script>
-const $=i=>document.getElementById(i),nf=(x,d=1)=>Number(x).toLocaleString("id-ID",{maximumFractionDigits:d});let SP=[];
+const $=i=>document.getElementById(i),
+      nf=(x,d=1)=>Number(x).toLocaleString("id-ID",{maximumFractionDigits:d});
+let SP=[];
+
 const agb=(d,r)=>{const l=Math.log(d);return Math.exp(-1.803+.976*Math.log(r)+2.673*l-.0299*l*l)};
-const calc=(s,d,g)=>{const a0=agb(d,s.rho_g_cm3),a1=agb(d+g,s.rho_g_cm3),da=a1-a0,db=da*1.24,dc=db*.47;return{a0,a1,da,db,dc,o2:dc*32/12}};
-const sp=k=>SP.find(s=>s.kode==k),opts=()=>SP.map(s=>`<option value="${s.kode}">${s.nama_lokal}</option>`).join("");
-document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x==b));[1,2,3].forEach(i=>$("m"+i).hidden=i!=b.dataset.m)});
-function one(){const s=sp($("s1").value),d=+$("d1").value,g=+$("g1").value;if(!(d>0)){$("r1").innerHTML="";return}const c=calc(s,d,g),st=(n,t,v)=>`<div class="step"><b class="i">${n}</b><div>${t}</div><b>${v}</b></div>`;
- $("r1").innerHTML=`<h2>Hasil: ${s.nama_lokal} <i class="mu" style="font-weight:400">${s.nama_ilmiah}</i></h2><div class="big">${nf(c.o2)} kg O₂ per pohon per tahun</div>
- <p class="mu">Di Hutan UNESA terdata ${s.jumlah_pohon_unesa} pohon jenis ini. Jika semuanya berukuran sama: <b>${nf(c.o2*s.jumlah_pohon_unesa,0)} kg O₂ per tahun</b>.</p>
- ${st(1,`AGB(${nf(d,1)} cm) dengan ρ = ${s.rho_g_cm3}`,nf(c.a0,1)+" kg")}${st(2,`AGB(${nf(d+g,2)} cm), lalu ΔAGB = selisihnya`,nf(c.da,1)+" kg")}${st(3,"ΔB = ΔAGB × 1,24",nf(c.db,1)+" kg")}${st(4,"ΔC = ΔB × 0,47",nf(c.dc,1)+" kg C")}${st(5,"O₂ = ΔC × 32/12",nf(c.o2,1)+" kg O₂")}`}
-function fill1(){const s=sp($("s1").value);$("d1").value=s.dbh_tipikal_cm;$("g1").value=s.tambah_dbh_cm_th;one()}
-function addRow(k){const tr=document.createElement("tr");tr.innerHTML=`<td><select>${opts()}</select></td><td><input type="number" step="0.1" min="1" placeholder="tipikal"></td><td><input type="number" min="1" value="1"></td><td class="n">-</td><td class="n">-</td><td><button class="b g" title="Hapus">×</button></td>`;
- tr.querySelectorAll("input,select").forEach(e=>e.oninput=multi);tr.querySelector("button").onclick=()=>{tr.remove();multi()};$("rows").appendChild(tr);multi()}
-function multi(){let tot=0,n=0;document.querySelectorAll("#rows tr").forEach(tr=>{const s=sp(tr.querySelector("select").value),i=tr.querySelectorAll("input"),d=+i[0].value||s.dbh_tipikal_cm,q=Math.max(1,+i[1].value||1),o=calc(s,d,s.tambah_dbh_cm_th).o2;tr.cells[3].textContent=nf(o);tr.cells[4].textContent=nf(o*q,0);tot+=o*q;n+=q});
- $("r2").innerHTML=`<div class="big">${nf(tot,0)} kg O₂ per tahun</div><span class="mu">untuk ${n} pohon (rata-rata ${n?nf(tot/n):0} kg per pohon per tahun)</span>`}
-function all(){let tot=0,n=0;const rows=SP.map(s=>{const o=calc(s,s.dbh_tipikal_cm,s.tambah_dbh_cm_th).o2;tot+=o*s.jumlah_pohon_unesa;n+=s.jumlah_pohon_unesa;return`<tr><td>${s.nama_lokal}</td><td class="n">${s.jumlah_pohon_unesa}</td><td class="n">${nf(o)}</td><td class="n">${nf(o*s.jumlah_pohon_unesa,0)}</td></tr>`}).join("");
- $("r3").innerHTML=`<div class="big">${nf(tot/1000,2)} ton O₂ per tahun</div><p class="mu">Total ${n} pohon dari ${SP.length} spesies terdata (${nf(tot,0)} kg). Memakai DBH tipikal tiap spesies, jadi hasil ini perkiraan sampai DBH lapangan diukur.</p><div class="tw"><table><tr><th>Spesies</th><th class="n">Pohon</th><th class="n">kg O₂/pohon/tahun</th><th class="n">Total kg O₂/tahun</th></tr>${rows}</table></div>`}
-fetch("/api/species").then(r=>r.json()).then(d=>{SP=d;$("s1").innerHTML=opts();$("s1").onchange=fill1;$("d1").oninput=$("g1").oninput=one;fill1();addRow();all();
- $("par").innerHTML="<tr><th>Spesies</th><th class='n'>ρ</th><th>Sumber ρ</th><th class='n'>DBH</th><th>Sumber DBH</th><th class='n'>Riap</th><th>Sumber riap</th></tr>"+SP.map(s=>`<tr><td>${s.nama_lokal}</td><td class="n">${s.rho_g_cm3}</td><td><span class="tag ${s.rho_sumber.includes("spesies")?"ok":""}">${s.rho_sumber}</span></td><td class="n">${s.dbh_tipikal_cm}</td><td><span class="tag ${s.dbh_sumber=="survei UNESA"?"ok":""}">${s.dbh_sumber=="survei UNESA"?"survei UNESA":"estimasi"}</span></td><td class="n">${s.tambah_dbh_cm_th}</td><td><span class="tag ${s.riap_sumber.startsWith("Literatur")?"ok":""}">${s.riap_sumber}</span></td></tr>`).join("")});
-</script></body></html>
+const calc=(s,d,g)=>{
+  const a0=agb(d,s.rho_g_cm3),
+        a1=agb(d+g,s.rho_g_cm3),
+        da=a1-a0,
+        db=da*1.24,
+        dc=db*.47;
+  return {a0,a1,da,db,dc,o2:dc*32/12};
+};
+const sp=k=>SP.find(s=>s.kode==k);
+const opts=()=>SP.map(s=>`<option value="${s.kode}">${s.nama_lokal}</option>`).join("");
+
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x==b));
+  [1,2,3].forEach(i=>$("m"+i).hidden=i!=b.dataset.m);
+});
+
+/* Hero O2 (tanpa nomor) + 5 KPI solid (1–5) + Rincian 1–5 + Baris O2 Highlight (tanpa nomor) */
+function renderResult({titleHtml,bigO2,bigUnit,subText,paramTitle,paramVal,a0,a1,da,db,dc,o2,nTree,totO2,eq1,eq2,eq5Title,eq5,eq5Desc,unit="kg"}){
+  const f = (v,d=1)=> unit==="ton" ? `${nf(v/1000,d)} ton` : `${nf(v,d)} kg`;
+  const fC = (v,d=1)=> unit==="ton" ? `${nf(v/1000,d)} ton C` : `${nf(v,d)} kg C`;
+  const fO2 = (v,d=1)=> unit==="ton" ? `${nf(v/1000,d)} ton O₂` : `${nf(v,d)} kg O₂`;
+
+  return `
+    <div class="result-hero">
+      <div>
+        ${titleHtml?`<div class="sp-name">${titleHtml}</div>`:""}
+        <div class="big">${bigO2}<span>${bigUnit}</span></div>
+        <div class="sub">${subText}</div>
+      </div>
+      <div class="param-pill">
+        <span>${paramTitle}</span>
+        <b>${paramVal}</b>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <span>1. AGB Awal → Akhir</span>
+        <b>${unit==="ton"?nf(a0/1000,1):nf(a0,1)} → ${unit==="ton"?nf(a1/1000,1):nf(a1,1)} ${unit}</b>
+        <small>Berat biomassa di atas tanah.</small>
+      </div>
+      <div class="kpi">
+        <span>2. Pertambahan Tajuk (ΔAGB)</span>
+        <b>${f(da,unit==="ton"?2:1)}/th</b>
+        <small>Pertumbuhan bersih 1 tahun.</small>
+      </div>
+      <div class="kpi">
+        <span>3. Biomassa + Akar (ΔB)</span>
+        <b>${f(db,unit==="ton"?2:1)}/th</b>
+        <small>Termasuk akar 24% (× 1,24).</small>
+      </div>
+      <div class="kpi">
+        <span>4. Serapan Karbon (ΔC)</span>
+        <b>${fC(dc,unit==="ton"?2:1)}/th</b>
+        <small>47% karbon biomassa kering.</small>
+      </div>
+      <div class="kpi tot">
+        <span>5. ${eq5Title}</span>
+        <b>${fO2(totO2,unit==="ton"?2:0)}/th</b>
+        <small>Total dari ${nf(nTree,0)} pohon.</small>
+      </div>
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-step">
+        <div class="calc-num">1</div>
+        <div class="calc-step-label">Biomassa Atas Tanah (AGB Awal → Akhir)
+          <span class="eq">${eq1}</span>
+          <span class="desc">Estimasi total berat kering batang, ranting, dan tajuk sebelum &amp; sesudah 1 tahun tumbuh.</span>
+        </div>
+        <b>${f(a0,1)} → ${f(a1,1)}</b>
+      </div>
+
+      <div class="calc-step">
+        <div class="calc-num">2</div>
+        <div class="calc-step-label">Pertambahan Biomassa Tajuk (ΔAGB)
+          <span class="eq">${eq2}</span>
+          <span class="desc">Tambahan massa kayu/jaringan baru pada bagian atas pohon selama satu tahun.</span>
+        </div>
+        <b>${f(da,unit==="ton"?2:1)}/th</b>
+      </div>
+
+      <div class="calc-step">
+        <div class="calc-num">3</div>
+        <div class="calc-step-label">Biomassa Total Termasuk Akar (ΔB)
+          <span class="eq">ΔB = ${f(da,unit==="ton"?2:1)} × 1,24 (IPCC 2003)</span>
+          <span class="desc">Menambahkan perkiraan pertumbuhan akar bawah tanah sebesar 24% dari ΔAGB.</span>
+        </div>
+        <b>${f(db,unit==="ton"?2:1)}/th</b>
+      </div>
+
+      <div class="calc-step">
+        <div class="calc-num">4</div>
+        <div class="calc-step-label">Serapan Karbon Bersih (ΔC)
+          <span class="eq">ΔC = ${f(db,unit==="ton"?2:1)} × 0,47 (IPCC 2006)</span>
+          <span class="desc">Sekitar 47% dari biomassa kering tersimpan sebagai unsur karbon (C) dari udara.</span>
+        </div>
+        <b>${fC(dc,unit==="ton"?2:1)}/th</b>
+      </div>
+
+      <div class="calc-step o2-row">
+        <div class="calc-step-label">Produksi Oksigen Bersih (O₂)
+          <span class="eq">O₂ = ${fC(dc,unit==="ton"?2:1)} × (32 / 12) (Nowak dkk. 2007)</span>
+          <span class="desc">Setiap 12 g karbon yang terikat setara pelepasan 32 g gas O₂ bersih melalui fotosintesis.</span>
+        </div>
+        <b>${fO2(o2,unit==="ton"?2:1)}/th</b>
+      </div>
+
+      <div class="calc-step">
+        <div class="calc-num">5</div>
+        <div class="calc-step-label">${eq5Title}
+          <span class="eq">${eq5}</span>
+          <span class="desc">${eq5Desc}</span>
+        </div>
+        <b>${fO2(totO2,unit==="ton"?2:0)}/th</b>
+      </div>
+    </div>`;
+}
+
+function one(){
+  const s=sp($("s1").value), d=+$("d1").value, g=+$("g1").value;
+  if(!(d>0)){$("r1").innerHTML="";return}
+  const c=calc(s,d,g);
+  const tot=c.o2*s.jumlah_pohon_unesa;
+  $("r1").innerHTML=renderResult({
+    titleHtml:`Hasil: ${s.nama_lokal} <i>${s.nama_ilmiah}</i>`,
+    bigO2:nf(c.o2,1),
+    bigUnit:"kg O₂ / pohon / tahun",
+    subText:`Di Hutan UNESA terdata ${s.jumlah_pohon_unesa} pohon jenis ini (estimasi total: ${nf(tot,0)} kg O₂/tahun).`,
+    paramTitle:"Parameter Input (ρ | D | ΔD)",
+    paramVal:`${nf(s.rho_g_cm3,3)} g/cm³ | ${nf(d,1)} cm | ${nf(g,2)} cm/th`,
+    a0:c.a0, a1:c.a1, da:c.da, db:c.db, dc:c.dc, o2:c.o2,
+    nTree:s.jumlah_pohon_unesa, totO2:tot,
+    eq1:`Chave dkk. (2014): AGB(${nf(d,1)} cm) → AGB(${nf(d+g,2)} cm) dengan ρ = ${nf(s.rho_g_cm3,3)}`,
+    eq2:`ΔAGB = ${nf(c.a1,1)} − ${nf(c.a0,1)}`,
+    eq5Title:"Total Populasi UNESA",
+    eq5:`${nf(c.o2,1)} kg O₂/pohon × ${s.jumlah_pohon_unesa} pohon`,
+    eq5Desc:`Akumulasi oksigen tahunan seluruh pohon ${s.nama_lokal} di Hutan UNESA jika semuanya berukuran sama.`
+  });
+}
+
+function fill1(){
+  const s=sp($("s1").value);
+  $("d1").value=s.dbh_tipikal_cm;
+  $("g1").value=s.tambah_dbh_cm_th;
+  one();
+}
+
+function addRow(){
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><select>${opts()}</select></td><td><input type="number" step="0.1" min="1" placeholder="tipikal"></td><td><input type="number" min="1" value="1"></td><td class="n">-</td><td class="n">-</td><td><button class="b g" title="Hapus">×</button></td>`;
+  tr.querySelectorAll("input,select").forEach(e=>e.oninput=multi);
+  tr.querySelector("button").onclick=()=>{tr.remove();multi()};
+  $("rows").appendChild(tr);
+  multi();
+}
+
+function multi(){
+  let a0=0,a1=0,da=0,db=0,dc=0,tot=0,n=0;
+  const rows=document.querySelectorAll("#rows tr");
+  rows.forEach(tr=>{
+    const s=sp(tr.querySelector("select").value),
+          i=tr.querySelectorAll("input"),
+          d=+i[0].value||s.dbh_tipikal_cm,
+          q=Math.max(1,+i[1].value||1),
+          c=calc(s,d,s.tambah_dbh_cm_th);
+    tr.cells[3].textContent=nf(c.o2,1);
+    tr.cells[4].textContent=nf(c.o2*q,1);
+    a0+=c.a0*q; a1+=c.a1*q; da+=c.da*q; db+=c.db*q; dc+=c.dc*q; tot+=c.o2*q; n+=q;
+  });
+  $("r2").innerHTML=renderResult({
+    titleHtml:`Gabungan Beberapa Pohon`,
+    bigO2:nf(tot,0),
+    bigUnit:"kg O₂ / tahun",
+    subText:`Total untuk ${nf(n,0)} pohon (rata-rata ${n?nf(tot/n,1):0} kg O₂ per pohon per tahun).`,
+    paramTitle:"Ringkasan Input",
+    paramVal:`${rows.length} baris jenis | ${nf(n,0)} pohon`,
+    a0, a1, da, db, dc, o2:tot, nTree:n, totO2:tot,
+    eq1:`Chave dkk. (2014): jumlah AGB awal → akhir seluruh pohon pada tabel`,
+    eq2:`ΔAGB = ${nf(a1,1)} − ${nf(a0,1)}`,
+    eq5Title:"Total Gabungan Pohon",
+    eq5:`Σ (O₂ per pohon × jumlah pohon)`,
+    eq5Desc:`Akumulasi produksi oksigen bersih tahunan dari seluruh ${nf(n,0)} pohon yang dimasukkan pada tabel di atas.`
+  });
+}
+
+function all(){
+  let a0=0,a1=0,da=0,db=0,dc=0,tot=0,n=0;
+  const rows=SP.map(s=>{
+    const c=calc(s,s.dbh_tipikal_cm,s.tambah_dbh_cm_th), q=s.jumlah_pohon_unesa;
+    a0+=c.a0*q; a1+=c.a1*q; da+=c.da*q; db+=c.db*q; dc+=c.dc*q; tot+=c.o2*q; n+=q;
+    return `<tr><td>${s.nama_lokal}</td><td class="n">${q}</td><td class="n">${nf(c.o2,1)}</td><td class="n">${nf(c.o2*q,0)}</td></tr>`;
+  }).join("");
+
+  $("r3").innerHTML=renderResult({
+    titleHtml:`Total Populasi Hutan Kampus UNESA`,
+    bigO2:nf(tot/1000,2),
+    bigUnit:"ton O₂ / tahun",
+    subText:`Total ${nf(n,0)} pohon dari ${SP.length} spesies terdata (${nf(tot,0)} kg O₂/tahun) memakai DBH tipikal tiap spesies.`,
+    paramTitle:"Cakupan Survei",
+    paramVal:`${SP.length} spesies | ${nf(n,0)} pohon`,
+    a0, a1, da, db, dc, o2:tot, nTree:n, totO2:tot, unit:"ton",
+    eq1:`Chave dkk. (2014): total AGB awal → akhir seluruh ${nf(n,0)} pohon`,
+    eq2:`ΔAGB = ${nf(a1/1000,2)} − ${nf(a0/1000,2)} ton`,
+    eq5Title:"Total Hutan UNESA",
+    eq5:`Σ (O₂ per spesies × jumlah pohon)`,
+    eq5Desc:`Total produksi oksigen bersih tahunan gabungan dari ${SP.length} spesies utama Hutan Kampus UNESA.`
+  }) + `
+    <div class="tw" style="margin-top:20px">
+      <table>
+        <tr><th>Spesies</th><th class="n">Pohon</th><th class="n">kg O₂/pohon/tahun</th><th class="n">Total kg O₂/tahun</th></tr>
+        ${rows}
+      </table>
+    </div>`;
+}
+
+fetch("/api/species").then(r=>r.json()).then(d=>{
+  SP=d;
+  $("s1").innerHTML=opts();
+  $("s1").onchange=fill1;
+  $("d1").oninput=$("g1").oninput=one;
+  fill1();
+  addRow();
+  all();
+  $("par").innerHTML="<tr><th>Spesies</th><th class='n'>ρ</th><th>Sumber ρ</th><th class='n'>DBH</th><th>Sumber DBH</th><th class='n'>Riap</th><th>Sumber riap</th></tr>"+
+    SP.map(s=>`<tr>
+      <td>${s.nama_lokal}</td>
+      <td class="n">${s.rho_g_cm3}</td>
+      <td><span class="tag ${s.rho_sumber.includes("spesies")?"ok":""}">${s.rho_sumber}</span></td>
+      <td class="n">${s.dbh_tipikal_cm}</td>
+      <td><span class="tag ${s.dbh_sumber=="survei UNESA"?"ok":""}">${s.dbh_sumber=="survei UNESA"?"survei UNESA":"estimasi"}</span></td>
+      <td class="n">${s.tambah_dbh_cm_th}</td>
+      <td><span class="tag ${s.riap_sumber.startsWith("Literatur")?"ok":""}">${s.riap_sumber}</span></td>
+    </tr>`).join("");
+});
+</script>
+</body>
+</html>

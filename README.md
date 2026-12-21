@@ -1,4 +1,4 @@
-# 🌳 Sistem Klasifikasi Jenis Pohon & Estimasi Produksi Oksigen Tahunan — Hutan Kampus UNESA
+# 🌳 Sistem Prediksi Jenis Pohon & Estimasi Produksi Oksigen Tahunan — Hutan Kampus UNESA
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B2-ee4c2c?logo=pytorch)

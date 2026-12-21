@@ -857,7 +857,11 @@ figure.gcard figcaption{font-size:14.5px;margin-top:10px;font-weight:700;text-al
           <input id="spSearch" class="sp-search" type="search" placeholder="Cari nama pohon / nama ilmiah / kode..." oninput="drawSp()">
           <button class="btn-reset" type="button" id="btnResetSearch" onclick="resetSearch()" hidden>Reset</button>
         </div>
-        <span class="sp-count" id="spCountInfo">Menampilkan 25 spesies</span>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span class="sp-count" id="spCountInfo">Menampilkan 25 spesies</span>
+          <a class="btn-reset" href="/api/export-search" style="text-decoration:none">Export Pencarian (Excel)</a>
+          <a class="btn-reset" href="/api/export-predictions" style="text-decoration:none">Export Prediksi (Excel)</a>
+        </div>
       </div>
       <div id="spCards" class="sp-cards"></div>
 
@@ -1131,6 +1135,20 @@ function resetSearch(){
   if($("spSearch")){$("spSearch").value="";drawSp();}
 }
 
+let searchTimer = null;
+function logSearchDebounced(keyword, jumlahHasil) {
+  clearTimeout(searchTimer);
+  const q = keyword.trim();
+  if (q.length < 2) return;
+  searchTimer = setTimeout(() => {
+    fetch("/api/log-search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ keyword: q, jumlah_hasil: jumlahHasil })
+    }).catch(() => {});
+  }, 800);
+}
+
 function zoomImg(url){
   $("lightboxImg").src=url;
   $("lightbox").hidden=false;
@@ -1213,6 +1231,10 @@ function drawSp(){
   if($("btnResetSearch"))$("btnResetSearch").hidden=!hasQ;
 
   const filtered=SP.filter(s=>matchSpecies(s,rawQ));
+
+  if (hasQ) {
+    logSearchDebounced(rawQ, filtered.length);
+  }
 
   if($("spCountInfo")){
     $("spCountInfo").textContent = hasQ

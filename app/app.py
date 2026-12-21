@@ -9,6 +9,8 @@ import pandas as pd
 from flask import Flask, jsonify, render_template, request, send_from_directory
 from PIL import Image, ImageOps
 
+from db import db_bp, ensure_tables, save_prediction_log
+
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / "data/processed"
 M = ROOT / "models"
@@ -16,6 +18,9 @@ IMG_SIZE = 260
 ALLOWED_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 app = Flask(__name__)
+ensure_tables()
+app.register_blueprint(db_bp)
+
 _net = {}
 
 
@@ -151,6 +156,14 @@ def predict():
         row = sp.loc[kode].copy()
         row["kode"] = kode
         item = dict(result(row, dbh, riap), prob=1.0, samples=get_random_samples(kode, k=3))
+        save_prediction_log(
+            mode="manual",
+            kode_spesies=kode,
+            confidence=1.0,
+            dbh_cm=item.get("dbh_dipakai_cm"),
+            riap_cm_th=item.get("tambah_dbh_cm_th"),
+            o2_kg_th=item.get("o2_kg_per_pohon_th"),
+        )
         return jsonify(top=[item])
 
     m = model()
@@ -175,6 +188,16 @@ def predict():
         row = sp.loc[k].copy()
         row["kode"] = k
         out.append(dict(result(row, dbh, riap), prob=round(p, 4), samples=get_random_samples(k, k=3)))
+
+    if out:
+        save_prediction_log(
+            mode="cnn",
+            kode_spesies=out[0]["kode"],
+            confidence=out[0].get("prob"),
+            dbh_cm=out[0].get("dbh_dipakai_cm"),
+            riap_cm_th=out[0].get("tambah_dbh_cm_th"),
+            o2_kg_th=out[0].get("o2_kg_per_pohon_th"),
+        )
     return jsonify(top=out)
 
 

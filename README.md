@@ -229,6 +229,38 @@ python scripts/03_train.py --epochs1 5 --epochs2 20 --bs 8
 python scripts/03b_finetune_stage3.py
 ```
 
+### Opsi Alternatif: Melatih Model Menggunakan Dataset Sendiri (Tanpa iNaturalist & GBIF)
+Jika ingin menggunakan foto lapangan atau dataset internal sendiri tanpa mengunduh dari API terbuka iNaturalist maupun GBIF, **lewati skrip `scripts/01_download_images.py`** dan ikuti langkah berikut:
+
+1. **Siapkan struktur folder gambar mentah** di dalam `data/images_raw/`, dengan nama sub-folder sesuai kode spesies pada `data/processed/species_selected.csv` (`S01`–`S25`):
+   ```text
+   data/images_raw/
+   ├── S01/
+   │   ├── foto_01.jpg
+   │   └── foto_02.jpg
+   ├── S02/
+   │   └── foto_01.jpg
+   └── ...
+   ```
+   *(Catatan: Jika menggunakan jenis pohon atau jumlah kelas yang berbeda, perbarui terlebih dahulu `data/processed/species_selected.csv` — atau file Excel sumber pada `scripts/00_build_tables.py` — beserta parameter kerapatan kayu `rho`, `DBH`, dan riap `ΔD`.)*
+
+2. **Jalankan prapemrosesan dataset** (koreksi rotasi EXIF, penyaringan citra rusak/kecil/blur, deduplikasi aHash, dan pembagian otomatis 70% Train / 15% Val / 15% Test):
+   ```bash
+   python scripts/02_preprocess.py
+   ```
+   *(Opsional: jalankan `python scripts/02a_clean_dataset.py` untuk memisahkan citra bermasalah ke folder karantina.)*
+
+3. **Latih ulang model EfficientNet-B2:**
+   ```bash
+   python scripts/03_train.py --epochs1 5 --epochs2 20 --bs 8
+   ```
+   Bobot model terbaru, daftar kelas, metrik evaluasi, dan riwayat pelatihan akan otomatis diperbarui di folder `models/` (`model.pt`, `class_names.json`, `metrics.json`, dan `history.json`).
+
+4. **Jalankan aplikasi web** untuk memakai model hasil pelatihan sendiri:
+   ```bash
+   python app/app.py
+   ```
+
 ### Langkah 4: Menjalankan Aplikasi Web Lokal
 ```bash
 python app/app.py
@@ -422,7 +454,7 @@ Perhitungan oksigen bersih tahunan ($\text{kg } O_2/\text{pohon/tahun}$) diimple
    $$\Delta B = \Delta \text{AGB} \times (1 + 0{,}24) = \Delta \text{AGB} \times 1{,}24 \quad [\text{kg/tahun}]$$
 4. **Serapan Karbon Bersih Tahunan ($\Delta C$, fraksi karbon biomassa kering $= 0{,}47$; IPCC, 2006, Tabel 4.3):**
    $$\Delta C = \Delta B \times 0{,}47 \quad [\text{kg C/tahun}]$$
-5. **Produksi Oksigen Bersih Tahunan ($O_2$, rasio massa molekul $O_2 / C = 32 / 12$; Nowak dkk., 2007):**
+5. **Produksi Oksigen Bersih Tahunan ($O_2$, rasio massa molekul $O_2 / C = 32/12$; Nowak dkk., 2007):**
    $$O_2 = \Delta C \times \frac{32}{12} \quad [\text{kg } O_2/\text{tahun}]$$
 
 **Keterangan Variabel:**
@@ -436,26 +468,26 @@ Perhitungan oksigen bersih tahunan ($\text{kg } O_2/\text{pohon/tahun}$) diimple
 
 ### Sumber Data & Kepatuhan Lisensi
 - **Data Survei Lapangan:** Inventarisasi pohon Hutan Kampus UNESA (`Pemetaan_Pohon_Hutan_Unesa.xlsx`, sheet `Pohon Hutan Unesa`).
-- **Dataset Citra:** Diunduh melalui API resmi [iNaturalist](https://www.inaturalist.org) dan [GBIF](https://www.gbif.org) hanya pada observasi berlisensi Creative Commons terbuka. Seluruh kredit fotografer, jenis lisensi, dan tautan observasi asal dicatat di `data/processed/attribution.csv`. Berkas gambar mentah, olahan, maupun karantina tidak disertakan di repositori ini.
+- **Dataset Citra:** Diunduh melalui API resmi **iNaturalist** dan **GBIF** hanya pada observasi berlisensi Creative Commons terbuka. Seluruh kredit fotografer, jenis lisensi, dan tautan observasi asal dicatat di `data/processed/attribution.csv`. Berkas gambar mentah, olahan, maupun karantina tidak disertakan di repositori ini.
 
 ### Keterbatasan Sistem
-1. **Variasi Sudut Pengambilan Gambar:** Dataset *crowdsourced* memuat beragam perspektif (siluet pohon utuh jarak jauh, daun majemuk, bunga, maupun kulit batang), sehingga spesies dengan morfologi daun serupa masih berpotensi tertukar (akurasi uji **77,85%**).
+1. **Variasi Sudut Pengambilan Gambar:** Dataset *crowdsourced* memuat beragam perspektif (siluet pohon utuh jarak jauh, daun majemuk, bunga, maupun kulit batang), sehingga spesies dengan morfologi daun serupa masih berpotensi tertukar (akurasi uji 77,85%).
 2. **Estimasi Riap Diameter ($\Delta D$) & Kerapatan Kayu ($\rho$):** Sebagian besar spesies belum memiliki data pengukuran riap diameter multi-tahun spesifik lingkungan kampus sehingga masih menggunakan estimasi kelas pertumbuhan literatur.
-3. **Oksigen Bersih vs Fotosintesis Bruto:** Nilai keluaran merepresentasikan **estimasi** produksi oksigen **bersih** dari akumulasi biomassa tahunan (*net oxygen production*), bukan laju pelepasan oksigen fotosintesis kotor sesaat.
+3. **Oksigen Bersih vs Fotosintesis Bruto:** Nilai keluaran merepresentasikan estimasi produksi oksigen bersih dari akumulasi biomassa tahunan (*net oxygen production*), bukan laju pelepasan oksigen fotosintesis kotor sesaat.
 4. **Kalibrasi Alometrik Perkotaan:** Persamaan alometrik hutan tropis alami dapat memberikan estimasi biomassa yang lebih tinggi dibandingkan pohon yang tumbuh di lanskap perkotaan/kampus terbuka.
 
 ---
 
 ## 12. Daftar Pustaka
 
-1. **Chave, J., Réjou-Méchain, M., Búrquez, A., Chidumayo, E., Colgan, M. S., Delitti, W. B., ... & Vieilledent, G. (2014).** Improved allometric models to estimate the aboveground biomass of tropical trees. *Global Change Biology*, 20(10), 3177–3190.
-2. **IPCC. (2003).** *Good Practice Guidance for Land Use, Land-Use Change and Forestry* (J. Penman, M. Gytarsky, T. Hiraishi, T. Krug, D. Kruger, R. Pipatti, L. Buendia, K. Miwa, T. Ngara, K. Tanabe, & F. Wagner, Eds.). Institute for Global Environmental Strategies (IGES), Hayama, Kanagawa, Japan. ISBN 4-88788-003-0.
-3. **IPCC. (2006).** *2006 IPCC Guidelines for National Greenhouse Gas Inventories*, Volume 4: Agriculture, Forestry and Other Land Use (Chapter 4: Forest Land). Institute for Global Environmental Strategies (IGES).
-4. **Nowak, D. J., Hoehn, R., & Crane, D. E. (2007).** Oxygen production by urban trees in the United States. *Arboriculture & Urban Forestry*, 33(3), 220–226.
-5. **Tan, M., & Le, Q. V. (2019).** EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks. *Proceedings of the 36th International Conference on Machine Learning (ICML)*, 6105–6114.
-6. **Zanne, A. E., Lopez-Gonzalez, G., Coomes, D. A., Ilic, J., Jansen, S., Lewis, S. L., ... & Chave, J. (2009).** *Data from: Towards a worldwide wood economics spectrum (Global Wood Density Database v1)*. Dryad Digital Repository.
+1. Chave, J., Réjou-Méchain, M., Búrquez, A., Chidumayo, E., Colgan, M. S., Delitti, W. B., ... & Vieilledent, G. (2014). Improved allometric models to estimate the aboveground biomass of tropical trees. *Global Change Biology*, 20(10), 3177–3190.
+2. IPCC. (2003). *Good Practice Guidance for Land Use, Land-Use Change and Forestry* (J. Penman, M. Gytarsky, T. Hiraishi, T. Krug, D. Kruger, R. Pipatti, L. Buendia, K. Miwa, T. Ngara, K. Tanabe, & F. Wagner, Eds.). Institute for Global Environmental Strategies (IGES), Hayama, Kanagawa, Japan. ISBN 4-88788-003-0.
+3. IPCC. (2006). *2006 IPCC Guidelines for National Greenhouse Gas Inventories, Volume 4: Agriculture, Forestry and Other Land Use (Chapter 4: Forest Land)*. Institute for Global Environmental Strategies (IGES).
+4. Nowak, D. J., Hoehn, R., & Crane, D. E. (2007). Oxygen production by urban trees in the United States. *Arboriculture & Urban Forestry*, 33(3), 220–226.
+5. Tan, M., & Le, Q. V. (2019). EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks. *Proceedings of the 36th International Conference on Machine Learning (ICML)*, 6105–6114.
+6. Zanne, A. E., Lopez-Gonzalez, G., Coomes, D. A., Ilic, J., Jansen, S., Lewis, S. L., ... & Chave, J. (2009). Data from: Towards a worldwide wood economics spectrum (Global Wood Density Database v1). *Dryad Digital Repository*.
 
 ---
 
 ## 👨‍💻 Penulis
-**Gigih** — Mahasiswa Program Studi S1 Teknik Elektro, Universitas Negeri Surabaya (UNESA).
+**Gigih** — Mahasiswa Program Studi S1 Teknik Elektro, Universitas Negeri Surabaya

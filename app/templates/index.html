@@ -546,6 +546,41 @@ code{display:block;white-space:pre-wrap;margin-top:12px;padding:12px;background:
   text-align:center;
   border-top:1px solid var(--line)
 }
+
+/* --- MODAL GALERI 20 FOTO DATASET --- */
+.ds-gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:12px;
+  margin-top:12px
+}
+.ds-photo-item{
+  margin:0;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+  transition:transform .2s,border-color .2s
+}
+.ds-photo-item:hover{
+  transform:translateY(-2px);
+  border-color:var(--leaf)
+}
+.ds-photo-item img{
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  display:block;
+  cursor:zoom-in
+}
+.ds-photo-item figcaption{
+  padding:6px 8px;
+  font-size:12px;
+  color:var(--mu);
+  text-align:center;
+  border-top:1px solid var(--line)
+}
+
 .modal-summary-grid{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(175px,1fr));
@@ -872,13 +907,16 @@ figure.gcard figcaption{font-size:14.5px;margin-top:10px;font-weight:700;text-al
 
     <!-- TAB 2: DATASET -->
     <section hidden>
-      <h2>Dataset Latih</h2>
+      <h2>Contoh Gambar Dataset</h2>
+      <p class="mu" style="margin:-6px 0 20px;font-size:15px">
+        Klik salah satu kartu spesies di bawah untuk melihat hingga <strong>20 contoh gambar dataset</strong> dari spesies tersebut.
+      </p>
       <div id="ds"></div>
     </section>
   </main>
 </div>
 
-<!-- MODAL DETAIL SPESIES & 3 CONTOH FOTO POHON -->
+<!-- MODAL DETAIL SPESIES & GALERI DATASET -->
 <div id="spModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="spModalTitle">
   <div class="modal-box" id="spModalBox"></div>
 </div>
@@ -1076,7 +1114,7 @@ function drawBand(){
   $("wTotalPohon").textContent = nf(totalPohonUNESA,0)+" Pohon";
   $("wTotalSpesies").textContent = SP.length+" Spesies";
 
-$("band").innerHTML=[
+  $("band").innerHTML=[
     [nf(totalPohonUNESA,0)+" Pohon", "Total populasi Hutan UNESA"],
     [nf(totalPohonDataset,0)+" Pohon", "Terdata dalam "+SP.length+" spesies utama"],
     [SP.length+" Spesies", "Kelas teridentifikasi model"],
@@ -1203,6 +1241,41 @@ function openSpModal(kode){
   document.body.style.overflow="hidden";
 }
 
+function openDsModal(kode){
+  const s = SP.find(x => x.kode === kode) || { kode, nama_lokal: nm(kode), nama_ilmiah: "" };
+  const photos = getPhotos(kode, 50);
+  const jumlahTampil = photos.length;
+
+  $("spModalBox").innerHTML = `
+    <div class="modal-head">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+          <span class="tier-badge tier-mid">${s.kode}</span>
+          <span class="sp-o2-badge">${jumlahTampil} Foto Dataset</span>
+        </div>
+        <h2 id="spModalTitle">Dataset: ${s.nama_lokal}</h2>
+        ${s.nama_ilmiah ? `<i class="sp-latin">${s.nama_ilmiah}</i>` : ""}
+      </div>
+      <button type="button" class="modal-close" aria-label="Tutup" onclick="closeSpModal()">×</button>
+    </div>
+
+    ${photos.length ? `
+      <p class="mu" style="margin:-6px 0 12px;font-size:13.5px">Menampilkan ${jumlahTampil} gambar dataset untuk <b>${s.nama_lokal}</b>. Klik foto mana saja untuk memperbesar.</p>
+      <div class="ds-gallery-grid">
+        ${photos.map((u, idx) => `
+          <figure class="ds-photo-item">
+            <img loading="lazy" src="${u}" alt="${s.nama_lokal} #${idx + 1}" onclick="zoomImg('${u}')" onerror="this.style.opacity='.25'">
+            <figcaption>Foto #${idx + 1}</figcaption>
+          </figure>
+        `).join("")}
+      </div>
+    ` : `<div class="sp-thumbs-empty">Belum ada gambar dataset untuk spesies <b>${s.nama_lokal}</b> (${s.kode}).</div>`}
+  `;
+
+  $("spModal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
 function closeSpModal(){
   $("spModal").hidden=true;
   document.body.style.overflow="";
@@ -1298,13 +1371,22 @@ $("sp").onclick=e=>{
 };
 
 function drawDs(){
-  const st=D.stats;
-  if(!st){$("ds").innerHTML=empty("Dataset belum dibuat. Jalankan dua perintah ini berurutan:","python scripts/01_download_images.py --per-class 500\npython scripts/02_preprocess.py");return}
-  const pk=Object.entries(st.per_kelas).sort((a,b)=>b[1]-a[1]),mx=(pk[0]&&pk[0][1])||1;
-  $("ds").innerHTML=`<div class="facts"><div><b>${nf(st.total,0)}</b> <span class="mu">Total Gambar</span></div>${Object.entries(st.per_split).map(([k,v])=>`<div><b>${v}</b> <span class="mu">${k}</span></div>`).join("")}${Object.entries(st.per_asal).map(([k,v])=>`<div><b>${v}</b> <span class="mu">foto ${k}</span></div>`).join("")}</div>
-  <p class="mu">Dibuang saat preprocessing: ${Object.entries(st.ditolak).map(([k,v])=>`${k} ${v}`).join(", ")}.</p>
-  <div class="panel" style="margin-top:18px"><h3 style="margin-top:0">Distribusi Gambar per Spesies</h3>${pk.map(([k,v])=>`<div class="drow"><span>${nm(k)}</span>${bar(v,mx)}<em>${v}</em></div>`).join("")}</div>
-  <h3>Contoh Gambar Latih</h3><div class="gal">${Object.entries(D.sample||{}).map(([k,v])=>`<figure class="gcard" onclick="openSpModal('${k}')"><div>${v.map(f=>`<img loading="lazy" src="/img/${k}/${f}" alt="${nm(k)}">`).join("")}</div><figcaption>${nm(k)}</figcaption></figure>`).join("")}</div>`;
+  const samples = D.sample || {};
+  const entries = Object.entries(samples);
+  if(!entries.length){
+    $("ds").innerHTML = empty("Belum ada contoh gambar dataset. Pastikan folder gambar sudah tersedia di data/processed/images/train/.");
+    return;
+  }
+  $("ds").innerHTML = `
+    <div class="gal">
+      ${entries.map(([k, v]) => `
+        <figure class="gcard" tabindex="0" role="button" onclick="openDsModal('${k}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDsModal('${k}')}">
+          <div>${v.slice(0, 4).map(f => `<img loading="lazy" src="/img/${encodeURIComponent(k)}/${encodeURIComponent(f)}" alt="${nm(k)}">`).join("")}</div>
+        <figcaption>${nm(k)}<div class="mu" style="font-size:12px;font-weight:500;margin-top:2px">Klik untuk lihat hingga 50 foto</div></figcaption>
+        </figure>
+      `).join("")}
+    </div>
+  `;
 }
 
 function curve(h){

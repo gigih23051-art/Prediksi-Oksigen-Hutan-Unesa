@@ -123,7 +123,7 @@ def dataset():
     if train_dir.exists():
         for folder in train_dir.iterdir():
             if folder.is_dir():
-                sample[folder.name] = get_random_samples(folder.name, k=4)
+                sample[folder.name] = get_random_samples(folder.name, k=50)
     master_path = P / "species_master.csv"
     total_master = int(pd.read_csv(master_path).jumlah.sum()) if master_path.exists() else 0
     resp = jsonify(

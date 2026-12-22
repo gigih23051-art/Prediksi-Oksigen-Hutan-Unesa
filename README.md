@@ -144,6 +144,63 @@ Total populasi 25 spesies terpilih: **496 pohon** | Total estimasi $O_2$: **42.0
 | **Iterasi 2** | EfficientNet-B0 (224×224) | 500 foto/kelas, fine-tuning | — | 71,50% | 71,20% | Terjadi *overfitting* (`train_acc` jauh melampaui `val_acc`) |
 | **Model Final** | **EfficientNet-B2 (260×260)** | **iNat + GBIF (1 foto/obs), `WeightedRandomSampler`, `TrivialAugmentWide`, `RandomErasing`, 2-Phase Fine-Tuning + TTA** | **77,90%** *(Fase 2 Ep 17)* | **77,85%** | **77,89%** | **Konvergen stabil tanpa *overfitting* (`train_acc` 80,2% vs `val_acc` 77,9% pada ep 17); seluruh 25 kelas seimbang** |
 
+### 📊 Detail Evaluasi Model Final (EfficientNet-B2 + TTA)
+
+Evaluasi dilakukan pada **1.815 citra uji (*test set*)** yang mencakup 25 spesies pohon (`S01`–`S25`).
+
+#### Ringkasan Metrik Utama
+| Metrik | Nilai |
+|---|---:|
+| **Test Accuracy** | **77,85%** (1.413 / 1.815 benar) |
+| **Macro Avg Precision** | **78,60%** |
+| **Macro Avg Recall** | **77,87%** |
+| **Macro Avg F1-Score** | **77,89%** |
+| **Weighted Avg Precision** | **78,60%** |
+| **Weighted Avg Recall** | **77,85%** |
+| **Weighted Avg F1-Score** | **77,88%** |
+| **Total Data Uji (*Support*)** | **1.815 citra** |
+
+#### Visualisasi Hasil Pelatihan & Evaluasi
+| Confusion Matrix | F1-Score per Spesies |
+|---|---|
+| ![Confusion Matrix](docs/confusion_matrix.png) | ![F1 per Spesies](docs/f1_per_species.png) |
+
+![Kurva Pembelajaran CNN](docs/training_curve.png)
+
+#### Rincian Performa per Spesies (`models/metrics.json`)
+| Kode | Nama Lokal | Precision | Recall | F1-Score | Support |
+|---|---|---:|---:|---:|---:|
+| **S01** | Trembesi | 0,63 | 0,63 | 0,63 | 71 |
+| **S02** | Angsana | 0,70 | 0,63 | 0,66 | 73 |
+| **S03** | Mahoni | 0,78 | 0,73 | 0,76 | 74 |
+| **S04** | Mangga | 0,65 | 0,74 | 0,69 | 73 |
+| **S05** | Flamboyan | 0,85 | 0,81 | 0,83 | 69 |
+| **S06** | Tabebuya Kuning | 0,75 | 0,84 | 0,79 | 73 |
+| **S07** | Tabebuya Putih | 0,84 | 0,81 | 0,83 | 70 |
+| **S08** | Akasia Daun Lebar | 0,89 | 0,79 | 0,84 | 73 |
+| **S09** | Waru | 0,93 | 0,85 | 0,89 | 74 |
+| **S10** | Bintaro | 0,73 | 0,91 | 0,81 | 74 |
+| **S11** | Sawo Hijau | 0,84 | 0,89 | 0,86 | 75 |
+| **S12** | Kecrutan | 0,90 | 0,77 | 0,83 | 71 |
+| **S13** | Kelengkeng | 0,91 | 0,58 | 0,71 | 73 |
+| **S14** | Sengon | 0,75 | 0,85 | 0,80 | 67 |
+| **S15** | Juwet | 0,61 | 0,64 | 0,62 | 75 |
+| **S16** | Kepuh | 0,77 | 0,78 | 0,78 | 73 |
+| **S17** | Putut | 0,84 | 0,93 | 0,88 | 73 |
+| **S18** | Jati | 0,75 | 0,83 | 0,79 | 72 |
+| **S19** | Beringin | 0,66 | 0,77 | 0,71 | 74 |
+| **S20** | Kapuk Randu | 0,76 | 0,74 | 0,75 | 72 |
+| **S21** | Glodokan Tiang | 0,86 | 0,88 | 0,87 | 72 |
+| **S22** | Pulai | 0,80 | 0,78 | 0,79 | 73 |
+| **S23** | Tanjung | 0,66 | 0,69 | 0,68 | 72 |
+| **S24** | Kenanga | **1,00** | 0,86 | **0,93** | 74 |
+| **S25** | Bisbul | 0,79 | 0,72 | 0,76 | 75 |
+
+**Catatan Analisis:**
+- **Kelas dengan performa tertinggi:** `S24` (Kenanga, F1 **0,93** dengan *precision* 100%), `S09` (Waru, F1 **0,89**), dan `S17` (Putut, F1 **0,88**).
+- **Kelas yang paling sering tertukar:** `S15` (Juwet, F1 **0,62**), `S01` (Trembesi, F1 **0,63**), dan `S02` (Angsana, F1 **0,66**), umumnya karena kemiripan tekstur daun dan variasi sudut pengambilan foto lapangan.
+- **Keseimbangan prediksi:** Selisih *Macro F1* (**77,89%**) dan *Weighted F1* (**77,88%**) hanya **0,01%**, menandakan performa model merata di seluruh 25 kelas uji.
+
 ---
 
 ## 6. Struktur Lengkap Direktori Proyek
@@ -153,6 +210,10 @@ Total populasi 25 spesies terpilih: **496 pohon** | Total estimasi $O_2$: **42.0
   - `db.py` — Modul database SQLite terpisah (Blueprint `db_bp`, helper koneksi, `ensure_tables()`, `save_prediction_log()`, serta ekspor CSV/Excel)
   - `templates/index.html` — Antarmuka utama: Beranda, Prediksi, Tabel Spesies (dengan pencarian *debounce* & tombol Export Excel), Dataset, & Evaluasi
   - `templates/kalkulator.html` — Antarmuka kalkulator oksigen alometrik interaktif
+- **`docs/`**
+  - `confusion_matrix.png` — Visualisasi *Confusion Matrix* 25 spesies beserta angka prediksi per sel
+  - `f1_per_species.png` — Grafik batang *F1-Score* seluruh 25 spesies
+  - `training_curve.png` — Kurva akurasi pelatihan (*train* vs *val*) lintas epoch
 - **`scripts/`**
   - `00_build_tables.py` — Ekstraksi `Pemetaan_Pohon_Hutan_Unesa.xlsx` menjadi CSV spesies & parameter $O_2$
   - `01_download_images.py` — Pengunduh citra multi-API (iNaturalist + GBIF) & pencatat atribusi CC
@@ -162,6 +223,7 @@ Total populasi 25 spesies terpilih: **496 pohon** | Total estimasi $O_2$: **42.0
   - `03b_finetune_stage3.py` — Skrip *fine-tuning* lanjutan (tahap 3)
   - `04_test_folder.py` — Pengujian batch pada folder foto lapangan baru (`hasil_uji_lapangan.csv`)
   - `05_init_db.py` — Skrip inisialisasi database SQLite (`data/unesa.db`) dan impor otomatis 25 spesies dari `species_selected.csv`
+  - `make_eval_plots.py` — Skrip pembuat grafik evaluasi model ke folder `docs/`
 - **`data/`**
   - `unesa.db` — File database lokal **SQLite** (otomatis dibuat oleh `scripts/05_init_db.py` atau saat server pertama kali dijalankan)
   - `raw/Pemetaan_Pohon_Hutan_Unesa.xlsx` — Data mentah hasil survei vegetasi Hutan UNESA
@@ -490,4 +552,6 @@ Perhitungan oksigen bersih tahunan ($\text{kg } O_2/\text{pohon/tahun}$) diimple
 ---
 
 ## 👨‍💻 Penulis
-**Gigih** — Mahasiswa Program Studi S1 Teknik Elektro, Universitas Negeri Surabaya
+**Gigih Dwirahmadi Palatangara** — Mahasiswa Program Studi S1 Teknik Elektro, Universitas Negeri Surabaya
+**fajar Kurniawan** — Mahasiswa Program Studi S1 Teknik Elektro, Universitas Negeri Surabaya
+**Billy Aginata Bukit** — Mahasiswa Program Studi S1 Teknik Elektro, Universitas Negeri Surabaya

@@ -553,5 +553,7 @@ Perhitungan oksigen bersih tahunan ($\text{kg } O_2/\text{pohon/tahun}$) diimple
 
 ## 👨‍💻 Penulis
 **Gigih Dwirahmadi Palatangara** — Mahasiswa Program Studi S1 Teknik Elektro, Universitas Negeri Surabaya
+
 **fajar Kurniawan** — Mahasiswa Program Studi S1 Teknik Elektro, Universitas Negeri Surabaya
+
 **Billy Aginata Bukit** — Mahasiswa Program Studi S1 Teknik Elektro, Universitas Negeri Surabaya

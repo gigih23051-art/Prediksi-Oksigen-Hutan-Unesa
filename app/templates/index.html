@@ -875,12 +875,6 @@ figure.gcard figcaption{font-size:14.5px;margin-top:10px;font-weight:700;text-al
       <h2>Dataset Latih</h2>
       <div id="ds"></div>
     </section>
-
-    <!-- TAB 3: MODEL -->
-    <section hidden>
-      <h2>Evaluasi Model</h2>
-      <div id="md"></div>
-    </section>
   </main>
 </div>
 
@@ -896,7 +890,7 @@ figure.gcard figcaption{font-size:14.5px;margin-top:10px;font-weight:700;text-al
 
 <script>
 const $=i=>document.getElementById(i),nf=(x,d=1)=>Number(x).toLocaleString("id-ID",{maximumFractionDigits:d}),pc=x=>nf(x*100)+"%";
-const TABS=["Prediksi","Spesies & O₂","Dataset","Model"],MODEL_LABEL="CNN EfficientNet-B2 (TTA)";
+const TABS=["Prediksi","Spesies & O₂","Dataset"],MODEL_LABEL="CNN EfficientNet-B2 (TTA)";
 let SP=[],D={},sk="o2_total_kg_th",sd=-1,RANK_MAP={};
 const nm=k=>(SP.find(s=>s.kode==k)||{}).nama_lokal||k;
 const empty=(t,c)=>`<div class="empty">${t}${c?`<code>${c}</code>`:""}</div>`;
@@ -1082,13 +1076,10 @@ function drawBand(){
   $("wTotalPohon").textContent = nf(totalPohonUNESA,0)+" Pohon";
   $("wTotalSpesies").textContent = SP.length+" Spesies";
 
-  const m=D.metrics;
-
-  $("band").innerHTML=[
+$("band").innerHTML=[
     [nf(totalPohonUNESA,0)+" Pohon", "Total populasi Hutan UNESA"],
     [nf(totalPohonDataset,0)+" Pohon", "Terdata dalam "+SP.length+" spesies utama"],
     [SP.length+" Spesies", "Kelas teridentifikasi model"],
-    [m?pc(m.test_acc):"-", "Akurasi Uji EfficientNet-B2"],
     [nf(tot/1000,2)+" Ton", "Estimasi O₂ populasi UNESA"]
   ].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("");
 }
@@ -1367,7 +1358,6 @@ function drawMd(){
     drawRecBanner();
     drawSp();
     drawDs();
-    drawMd();
   }catch(e){
     $("band").innerHTML=`<div class="err">Gagal memuat data dari server (${e.message}). Pastikan python app/app.py berjalan.</div>`;
   }
